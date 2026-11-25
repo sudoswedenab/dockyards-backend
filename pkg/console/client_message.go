@@ -97,10 +97,11 @@ func ClientMessageConnect(streamID uint16, resourceName string) ClientMessage {
 	return m
 }
 
-func ClientMessageDisconnect(streamID uint16, resourceName string) ClientMessage {
+func ClientMessageDisconnect(streamID uint16) ClientMessage {
 	var m ClientMessage
 	m.Kind = ClientMessageKindDisconnect
 	m.Disconnect.StreamID = streamID
+	m.Disconnect.ResourceName = resourceName
 
 	return m
 }
