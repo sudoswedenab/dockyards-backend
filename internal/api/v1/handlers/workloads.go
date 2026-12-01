@@ -28,7 +28,6 @@ import (
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/utils/ptr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
@@ -229,7 +228,7 @@ func (h *handler) GetClusterWorkload(ctx context.Context, cluster *dockyardsv1.C
 
 	response := types.Workload{
 		ID:        string(workload.UID),
-		Namespace: ptr.To(workload.Spec.TargetNamespace),
+		Namespace: new(workload.Spec.TargetNamespace),
 		Name:      strings.TrimPrefix(workload.Name, cluster.Name+"-"),
 	}
 

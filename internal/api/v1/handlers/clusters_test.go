@@ -32,7 +32,6 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/utils/ptr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
@@ -68,7 +67,7 @@ func TestOrganizationClusters_Create(t *testing.T) {
 						Name: "controlplane",
 					},
 					Spec: dockyardsv1.NodePoolSpec{
-						Replicas:      ptr.To(int32(3)),
+						Replicas:      new(int32(3)),
 						ControlPlane:  true,
 						DedicatedRole: true,
 						Resources: corev1.ResourceList{
@@ -83,7 +82,7 @@ func TestOrganizationClusters_Create(t *testing.T) {
 						Name: "worker",
 					},
 					Spec: dockyardsv1.NodePoolSpec{
-						Replicas: ptr.To(int32(2)),
+						Replicas: new(int32(2)),
 						Resources: corev1.ResourceList{
 							corev1.ResourceCPU:     resource.MustParse("4"),
 							corev1.ResourceMemory:  resource.MustParse("8192M"),
@@ -103,7 +102,7 @@ func TestOrganizationClusters_Create(t *testing.T) {
 	t.Run("test default as super user", func(t *testing.T) {
 		clusterOptions := types.ClusterOptions{
 			Name:    "test-super-user",
-			Version: ptr.To("v1.2.3"),
+			Version: new("v1.2.3"),
 		}
 
 		b, err := json.Marshal(clusterOptions)
@@ -137,7 +136,7 @@ func TestOrganizationClusters_Create(t *testing.T) {
 						Kind:               dockyardsv1.OrganizationKind,
 						Name:               organization.Name,
 						UID:                organization.UID,
-						BlockOwnerDeletion: ptr.To(true),
+						BlockOwnerDeletion: new(true),
 					},
 				},
 			},
@@ -214,7 +213,7 @@ func TestOrganizationClusters_Create(t *testing.T) {
 	t.Run("test allocate internal ip", func(t *testing.T) {
 		clusterOptions := types.ClusterOptions{
 			Name:               "test",
-			AllocateInternalIP: ptr.To(true),
+			AllocateInternalIP: new(true),
 		}
 
 		b, err := json.Marshal(clusterOptions)
@@ -271,7 +270,7 @@ func TestOrganizationClusters_Create(t *testing.T) {
 							Name: "controlplane",
 						},
 						Spec: dockyardsv1.NodePoolSpec{
-							Replicas:      ptr.To(int32(1)),
+							Replicas:      new(int32(1)),
 							ControlPlane:  true,
 							DedicatedRole: true,
 							Resources: corev1.ResourceList{
@@ -292,7 +291,7 @@ func TestOrganizationClusters_Create(t *testing.T) {
 
 		clusterOptions := types.ClusterOptions{
 			Name:                "test-cluster-template",
-			ClusterTemplateName: ptr.To(clusterTemplate.Name),
+			ClusterTemplateName: new(clusterTemplate.Name),
 		}
 
 		b, err := json.Marshal(clusterOptions)
@@ -391,9 +390,9 @@ func TestOrganizationClusters_Create(t *testing.T) {
 	t.Run("test invalid node pool name", func(t *testing.T) {
 		clusterOptions := types.ClusterOptions{
 			Name: "test-node-pool-name",
-			NodePoolOptions: ptr.To([]types.NodePoolOptions{
+			NodePoolOptions: new([]types.NodePoolOptions{
 				{
-					Name: ptr.To("InvalidNodePoolName"),
+					Name: new("InvalidNodePoolName"),
 				},
 			}),
 		}
@@ -462,11 +461,11 @@ func TestOrganizationClusters_Create(t *testing.T) {
 	t.Run("test high quantity worker node pool", func(t *testing.T) {
 		clusterOptions := types.ClusterOptions{
 			Name: "test-high-quantity",
-			NodePoolOptions: ptr.To([]types.NodePoolOptions{
+			NodePoolOptions: new([]types.NodePoolOptions{
 				{
-					Name:         ptr.To("test"),
-					ControlPlane: ptr.To(false),
-					Quantity:     ptr.To(123),
+					Name:         new("test"),
+					ControlPlane: new(false),
+					Quantity:     new(123),
 				},
 			}),
 		}
@@ -496,11 +495,11 @@ func TestOrganizationClusters_Create(t *testing.T) {
 	t.Run("test high quantity controlplane node pool", func(t *testing.T) {
 		clusterOptions := types.ClusterOptions{
 			Name: "test-high-controlplane-quantity",
-			NodePoolOptions: ptr.To([]types.NodePoolOptions{
+			NodePoolOptions: new([]types.NodePoolOptions{
 				{
-					Name:         ptr.To("controlplane"),
-					ControlPlane: ptr.To(true),
-					Quantity:     ptr.To(123),
+					Name:         new("controlplane"),
+					ControlPlane: new(true),
+					Quantity:     new(123),
 				},
 			}),
 		}
@@ -532,16 +531,16 @@ func TestOrganizationClusters_Create(t *testing.T) {
 			Name: "test-storage-resources",
 			NodePoolOptions: &[]types.NodePoolOptions{
 				{
-					Name:     ptr.To("worker"),
-					Quantity: ptr.To(3),
-					DiskSize: ptr.To("4G"),
-					RAMSize:  ptr.To("3Mi"),
-					CPUCount: ptr.To(2),
+					Name:     new("worker"),
+					Quantity: new(3),
+					DiskSize: new("4G"),
+					RAMSize:  new("3Mi"),
+					CPUCount: new(2),
 					StorageResources: &[]types.StorageResource{
 						{
 							Name:     "test",
 							Quantity: "123",
-							Type:     ptr.To("HostPath"),
+							Type:     new("HostPath"),
 						},
 					},
 				},
@@ -583,8 +582,8 @@ func TestOrganizationClusters_Create(t *testing.T) {
 			Name: "test-node-labels",
 			NodePoolOptions: &[]types.NodePoolOptions{
 				{
-					Name:       ptr.To("worker"),
-					Quantity:   ptr.To(1),
+					Name:       new("worker"),
+					Quantity:   new(1),
 					NodeLabels: &labels,
 				},
 			},
@@ -635,7 +634,7 @@ func TestOrganizationClusters_Create(t *testing.T) {
 	t.Run("test duration", func(t *testing.T) {
 		clusterOptions := types.ClusterOptions{
 			Name:     "test-duration",
-			Duration: ptr.To("15m"),
+			Duration: new("15m"),
 		}
 
 		b, err := json.Marshal(clusterOptions)
@@ -663,7 +662,7 @@ func TestOrganizationClusters_Create(t *testing.T) {
 	t.Run("test no default network plugin", func(t *testing.T) {
 		clusterOptions := types.ClusterOptions{
 			Name:                   "test-network-plugin",
-			NoDefaultNetworkPlugin: ptr.To(true),
+			NoDefaultNetworkPlugin: new(true),
 		}
 
 		b, err := json.Marshal(clusterOptions)
@@ -708,7 +707,7 @@ func TestOrganizationClusters_Create(t *testing.T) {
 			CreatedAt:              actualCluster.CreationTimestamp.Time,
 			ID:                     string(actualCluster.UID),
 			Name:                   actualCluster.Name,
-			NoDefaultNetworkPlugin: ptr.To(true),
+			NoDefaultNetworkPlugin: new(true),
 			Version:                &actualCluster.Status.Version,
 		}
 
@@ -720,7 +719,7 @@ func TestOrganizationClusters_Create(t *testing.T) {
 	t.Run("test no default ingress provider", func(t *testing.T) {
 		clusterOptions := types.ClusterOptions{
 			Name:                     "test-no-default-ingress-provider",
-			NoDefaultIngressProvider: ptr.To(true),
+			NoDefaultIngressProvider: new(true),
 		}
 
 		b, err := json.Marshal(clusterOptions)
@@ -769,7 +768,7 @@ func TestOrganizationClusters_Create(t *testing.T) {
 			CreatedAt:                actualCluster.CreationTimestamp.Time,
 			ID:                       string(actualCluster.UID),
 			Name:                     actualCluster.Name,
-			NoDefaultIngressProvider: ptr.To(true),
+			NoDefaultIngressProvider: new(true),
 			Version:                  &actualCluster.Status.Version,
 		}
 
@@ -861,8 +860,8 @@ func TestOrganizationClusters_Create(t *testing.T) {
 					{
 						ClaimMappings: types.ClaimMappings{
 							Username: types.PrefixedClaimOrExpression{
-								Claim:  ptr.To("email"),
-								Prefix: ptr.To(""),
+								Claim:  new("email"),
+								Prefix: new(""),
 							},
 						},
 						Issuer: types.Issuer{
@@ -906,8 +905,8 @@ func TestOrganizationClusters_Create(t *testing.T) {
 					{
 						ClaimMappings: types.ClaimMappings{
 							Username: types.PrefixedClaimOrExpression{
-								Claim:  ptr.To("email"),
-								Prefix: ptr.To(""),
+								Claim:  new("email"),
+								Prefix: new(""),
 							},
 						},
 						Issuer: types.Issuer{
@@ -918,8 +917,8 @@ func TestOrganizationClusters_Create(t *testing.T) {
 					{
 						ClaimMappings: types.ClaimMappings{
 							Username: types.PrefixedClaimOrExpression{
-								Claim:  ptr.To("email"),
-								Prefix: ptr.To(""),
+								Claim:  new("email"),
+								Prefix: new(""),
 							},
 						},
 						Issuer: types.Issuer{
@@ -963,13 +962,13 @@ func TestOrganizationClusters_Create(t *testing.T) {
 					{
 						ClaimMappings: types.ClaimMappings{
 							Username: types.PrefixedClaimOrExpression{
-								Claim:  ptr.To("email"),
-								Prefix: ptr.To(""),
+								Claim:  new("email"),
+								Prefix: new(""),
 							},
 						},
 						Issuer: types.Issuer{
 							URL:          "https://example.local",
-							DiscoveryURL: ptr.To("https://example.local"),
+							DiscoveryURL: new("https://example.local"),
 							Audiences:    []string{"aud"},
 						},
 					},
@@ -1009,8 +1008,8 @@ func TestOrganizationClusters_Create(t *testing.T) {
 					{
 						ClaimMappings: types.ClaimMappings{
 							Username: types.PrefixedClaimOrExpression{
-								Claim:  ptr.To("email"),
-								Prefix: ptr.To(""),
+								Claim:  new("email"),
+								Prefix: new(""),
 							},
 						},
 						Issuer: types.Issuer{
@@ -1054,9 +1053,9 @@ func TestOrganizationClusters_Create(t *testing.T) {
 					{
 						ClaimMappings: types.ClaimMappings{
 							Username: types.PrefixedClaimOrExpression{
-								Claim:      ptr.To("email"),
-								Expression: ptr.To("someexpr"),
-								Prefix:     ptr.To(""),
+								Claim:      new("email"),
+								Expression: new("someexpr"),
+								Prefix:     new(""),
 							},
 						},
 						Issuer: types.Issuer{
@@ -1100,14 +1099,14 @@ func TestOrganizationClusters_Create(t *testing.T) {
 					{
 						ClaimMappings: types.ClaimMappings{
 							Username: types.PrefixedClaimOrExpression{
-								Claim:  ptr.To("email"),
-								Prefix: ptr.To(""),
+								Claim:  new("email"),
+								Prefix: new(""),
 							},
 						},
-						ClaimValidationRules: ptr.To([]types.ClaimValidationRule{
+						ClaimValidationRules: new([]types.ClaimValidationRule{
 							{
-								Claim:   ptr.To("expr"),
-								Message: ptr.To("message"),
+								Claim:   new("expr"),
+								Message: new("message"),
 							},
 						}),
 						Issuer: types.Issuer{
@@ -1151,14 +1150,14 @@ func TestOrganizationClusters_Create(t *testing.T) {
 					{
 						ClaimMappings: types.ClaimMappings{
 							Username: types.PrefixedClaimOrExpression{
-								Claim:  ptr.To("email"),
-								Prefix: ptr.To(""),
+								Claim:  new("email"),
+								Prefix: new(""),
 							},
 						},
-						ClaimValidationRules: ptr.To([]types.ClaimValidationRule{
+						ClaimValidationRules: new([]types.ClaimValidationRule{
 							{
-								Message:       ptr.To("message"),
-								RequiredValue: ptr.To("value"),
+								Message:       new("message"),
+								RequiredValue: new("value"),
 							},
 						}),
 						Issuer: types.Issuer{
@@ -1202,7 +1201,7 @@ func TestOrganizationClusters_Create(t *testing.T) {
 					{
 						ClaimMappings: types.ClaimMappings{
 							Username: types.PrefixedClaimOrExpression{
-								Claim:  ptr.To("email"),
+								Claim:  new("email"),
 								Prefix: nil,
 							},
 						},
@@ -1247,9 +1246,9 @@ func TestOrganizationClusters_Create(t *testing.T) {
 					{
 						ClaimMappings: types.ClaimMappings{
 							Username: types.PrefixedClaimOrExpression{
-								Claim:      ptr.To("email"),
-								Prefix:     ptr.To("prefix"),
-								Expression: ptr.To("some_expr"),
+								Claim:      new("email"),
+								Prefix:     new("prefix"),
+								Expression: new("some_expr"),
 							},
 						},
 						Issuer: types.Issuer{
@@ -1291,9 +1290,9 @@ func TestOrganizationClusters_Create(t *testing.T) {
 			Advanced: &types.ClusterAdvancedOptions{
 				Kubevirt: &types.ClusterKubevirtOptions{
 					Talos: &types.ClusterTalosOptions{
-						AdditionalSharedConfigPatches:       ptr.To([]map[string]any(nil)),
-						AdditionalControlPlaneConfigPatches: ptr.To([]map[string]any{}),
-						AdditionalWorkerConfigPatches: ptr.To([]map[string]any{
+						AdditionalSharedConfigPatches:       new([]map[string]any(nil)),
+						AdditionalControlPlaneConfigPatches: new([]map[string]any{}),
+						AdditionalWorkerConfigPatches: new([]map[string]any{
 							{
 								"workerConfigPatch0": "hello",
 							},
@@ -1337,7 +1336,7 @@ func TestOrganizationClusters_Create(t *testing.T) {
 						Kind:               dockyardsv1.OrganizationKind,
 						Name:               organization.Name,
 						UID:                organization.UID,
-						BlockOwnerDeletion: ptr.To(true),
+						BlockOwnerDeletion: new(true),
 					},
 				},
 			},
@@ -1383,11 +1382,11 @@ func TestOrganizationClusters_Create(t *testing.T) {
 				Kubevirt: &types.ClusterKubevirtOptions{
 					Talos: &types.ClusterTalosOptions{
 						InstallImage: &types.TalosInstallImageOptions{
-							URL:  ptr.To("https://example.invalid/talos/openstack-amd64.raw.xz"),
-							Size: ptr.To("45Gi"),
+							URL:  new("https://example.invalid/talos/openstack-amd64.raw.xz"),
+							Size: new("45Gi"),
 						},
-						ExternalNodeInterface:  ptr.To("eth1"),
-						ExternalNodeIpv4Subnet: ptr.To("10.71.22.80/29"),
+						ExternalNodeInterface:  new("eth1"),
+						ExternalNodeIpv4Subnet: new("10.71.22.80/29"),
 					},
 				},
 			},
@@ -1425,7 +1424,7 @@ func TestOrganizationClusters_Create(t *testing.T) {
 						Kind:               dockyardsv1.OrganizationKind,
 						Name:               organization.Name,
 						UID:                organization.UID,
-						BlockOwnerDeletion: ptr.To(true),
+						BlockOwnerDeletion: new(true),
 					},
 				},
 			},
@@ -1464,12 +1463,12 @@ func TestOrganizationClusters_Create(t *testing.T) {
 			Name: "test-advanced-kubevirt-storageclass-and-gateway",
 			Advanced: &types.ClusterAdvancedOptions{
 				Kubevirt: &types.ClusterKubevirtOptions{
-					DataVolumeStorageClassName: ptr.To("fast-ssd"),
+					DataVolumeStorageClassName: new("fast-ssd"),
 				},
 				Gateway: &types.ClusterGatewayOptions{
 					ParentRef: &types.ClusterGatewayParentRefOptions{
-						Name:      ptr.To("public-gateway"),
-						Namespace: ptr.To("dockyards-public"),
+						Name:      new("public-gateway"),
+						Namespace: new("dockyards-public"),
 					},
 				},
 			},
@@ -1507,7 +1506,7 @@ func TestOrganizationClusters_Create(t *testing.T) {
 						Kind:               dockyardsv1.OrganizationKind,
 						Name:               organization.Name,
 						UID:                organization.UID,
-						BlockOwnerDeletion: ptr.To(true),
+						BlockOwnerDeletion: new(true),
 					},
 				},
 			},
@@ -1889,7 +1888,7 @@ func TestOrganizationClusters_Get(t *testing.T) {
 			CreatedAt:      cluster.CreationTimestamp.Time,
 			ID:             string(cluster.UID),
 			Name:           cluster.Name,
-			NodePoolsCount: ptr.To(1),
+			NodePoolsCount: new(1),
 			Version:        &cluster.Status.Version,
 		}
 
@@ -1933,7 +1932,7 @@ func TestOrganizationClusters_Get(t *testing.T) {
 			CreatedAt:      cluster.CreationTimestamp.Time,
 			ID:             string(cluster.UID),
 			Name:           cluster.Name,
-			NodePoolsCount: ptr.To(1),
+			NodePoolsCount: new(1),
 			Version:        &cluster.Status.Version,
 		}
 
@@ -1977,7 +1976,7 @@ func TestOrganizationClusters_Get(t *testing.T) {
 			CreatedAt:      cluster.CreationTimestamp.Time,
 			ID:             string(cluster.UID),
 			Name:           cluster.Name,
-			NodePoolsCount: ptr.To(1),
+			NodePoolsCount: new(1),
 			Version:        &cluster.Status.Version,
 		}
 

@@ -633,7 +633,7 @@ func TestGlobalOrganizations_Create(t *testing.T) {
 
 	t.Run("test display name", func(t *testing.T) {
 		req := apitypes.Organization{
-			DisplayName: ptr.To("testing"),
+			DisplayName: new("testing"),
 		}
 
 		b, err := json.Marshal(&req)
@@ -864,7 +864,7 @@ func TestGlobalOrganizations_Create(t *testing.T) {
 		beforeMembers := memberCount(t, otherUser.Name)
 
 		req := apitypes.Organization{
-			VoucherCode: ptr.To("TEST-INVALID"),
+			VoucherCode: new("TEST-INVALID"),
 		}
 
 		b, err := json.Marshal(&req)
@@ -1078,7 +1078,7 @@ func TestGlobalOrganizations_Get(t *testing.T) {
 			ID:          string(organization.UID),
 			Name:        organization.Name,
 			ProviderID:  organization.Spec.ProviderID,
-			UpdatedAt:   ptr.To(readyCondition.LastTransitionTime.Time.Truncate(time.Second)),
+			UpdatedAt:   new(readyCondition.LastTransitionTime.Time.Truncate(time.Second)),
 		}
 
 		if !cmp.Equal(actual, expected) {
@@ -1240,7 +1240,7 @@ func TestGlobalOrganizations_Get(t *testing.T) {
 			Name:                    otherOrganization.Name,
 			ProviderID:              otherOrganization.Spec.ProviderID,
 			CreatedAt:               otherOrganization.CreationTimestamp.Time,
-			CredentialReferenceName: ptr.To("testing"),
+			CredentialReferenceName: new("testing"),
 		}
 
 		if !cmp.Equal(actual, expected) {
@@ -1274,7 +1274,7 @@ func TestGlobalOrganizations_Update(t *testing.T) {
 
 	t.Run("test as super user", func(t *testing.T) {
 		options := apitypes.OrganizationOptions{
-			DisplayName: ptr.To("testing"),
+			DisplayName: new("testing"),
 		}
 
 		b, err := json.Marshal(&options)
@@ -1326,7 +1326,7 @@ func TestGlobalOrganizations_Update(t *testing.T) {
 
 	t.Run("test as user", func(t *testing.T) {
 		options := apitypes.OrganizationOptions{
-			DisplayName: ptr.To("testing"),
+			DisplayName: new("testing"),
 		}
 
 		b, err := json.Marshal(&options)
@@ -1353,7 +1353,7 @@ func TestGlobalOrganizations_Update(t *testing.T) {
 
 	t.Run("test as user", func(t *testing.T) {
 		options := apitypes.OrganizationOptions{
-			DisplayName: ptr.To("testing"),
+			DisplayName: new("testing"),
 		}
 
 		b, err := json.Marshal(&options)
@@ -1380,7 +1380,7 @@ func TestGlobalOrganizations_Update(t *testing.T) {
 
 	t.Run("test voucher code", func(t *testing.T) {
 		options := apitypes.OrganizationOptions{
-			VoucherCode: ptr.To("TST-123"),
+			VoucherCode: new("TST-123"),
 		}
 
 		b, err := json.Marshal(&options)
@@ -1411,7 +1411,7 @@ func TestGlobalOrganizations_Update(t *testing.T) {
 		otherSuperUserToken := MustSignToken(t, otherSuperUser.Name)
 
 		options := apitypes.OrganizationOptions{
-			CredentialReferenceName: ptr.To("testing"),
+			CredentialReferenceName: new("testing"),
 		}
 
 		b, err := json.Marshal(&options)
@@ -1466,7 +1466,7 @@ func TestGlobalOrganizations_Update(t *testing.T) {
 		otherSuperUserToken := MustSignToken(t, otherSuperUser.Name)
 
 		options := apitypes.OrganizationOptions{
-			Duration: ptr.To("15m"),
+			Duration: new("15m"),
 		}
 
 		b, err := json.Marshal(&options)

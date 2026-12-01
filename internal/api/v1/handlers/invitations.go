@@ -26,7 +26,6 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/utils/ptr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
@@ -124,7 +123,7 @@ func (h *handler) ListOrganizationInvitations(ctx context.Context, organization 
 		}
 
 		if item.Spec.Duration != nil {
-			result[i].Duration = ptr.To(item.Spec.Duration.String())
+			result[i].Duration = new(item.Spec.Duration.String())
 			result[i].ExpiresAt = &item.GetExpiration().Time
 		}
 	}

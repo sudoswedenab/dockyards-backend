@@ -32,7 +32,6 @@ import (
 	"github.com/sudoswedenab/dockyards-backend/pkg/testing/testingutil"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/utils/ptr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
@@ -260,7 +259,7 @@ func TestOrganizationCredentials_List(t *testing.T) {
 			{
 				ID:                     string(secret.UID),
 				Name:                   "test",
-				CredentialTemplateName: ptr.To("test"),
+				CredentialTemplateName: new("test"),
 				CreatedAt:              &secret.CreationTimestamp.Time,
 			},
 		}
@@ -630,7 +629,7 @@ func TestOrganizationCredentials_Update(t *testing.T) {
 		}
 
 		update := types.CredentialOptions{
-			Name: ptr.To("new-name"),
+			Name: new("new-name"),
 		}
 
 		b, err := json.Marshal(update)
@@ -675,7 +674,7 @@ func TestOrganizationCredentials_Create(t *testing.T) {
 
 	t.Run("test create empty credential", func(t *testing.T) {
 		credential := types.CredentialOptions{
-			Name: ptr.To("test-create-empty"),
+			Name: new("test-create-empty"),
 			Data: &map[string][]byte{},
 		}
 
@@ -715,7 +714,7 @@ func TestOrganizationCredentials_Create(t *testing.T) {
 
 	t.Run("test single key", func(t *testing.T) {
 		credential := types.CredentialOptions{
-			Name: ptr.To("test-create-empty-credential"),
+			Name: new("test-create-empty-credential"),
 			Data: &map[string][]byte{
 				"test": []byte("secret"),
 			},
@@ -761,7 +760,7 @@ func TestOrganizationCredentials_Create(t *testing.T) {
 
 	t.Run("test multiple keys", func(t *testing.T) {
 		credential := types.CredentialOptions{
-			Name: ptr.To("test-credential-with-multiple-keys"),
+			Name: new("test-credential-with-multiple-keys"),
 			Data: &map[string][]byte{
 				"qwfp": []byte("arst"),
 				"zxcv": []byte("neio"),
@@ -809,7 +808,7 @@ func TestOrganizationCredentials_Create(t *testing.T) {
 
 	t.Run("test as reader", func(t *testing.T) {
 		credential := types.CredentialOptions{
-			Name: ptr.To("test-reader"),
+			Name: new("test-reader"),
 			Data: &map[string][]byte{
 				"test": []byte("secret"),
 			},
@@ -834,8 +833,8 @@ func TestOrganizationCredentials_Create(t *testing.T) {
 
 	t.Run("test credential template name", func(t *testing.T) {
 		options := types.CredentialOptions{
-			Name:                   ptr.To("test-credential-template-name"),
-			CredentialTemplateName: ptr.To("testing"),
+			Name:                   new("test-credential-template-name"),
+			CredentialTemplateName: new("testing"),
 		}
 
 		b, err := json.Marshal(&options)
@@ -1107,7 +1106,7 @@ func TestOrganizationCredentials_Get(t *testing.T) {
 		expected := types.Credential{
 			ID:                     string(secret.UID),
 			Name:                   credentialName,
-			CredentialTemplateName: ptr.To(credentialTemplate.Name),
+			CredentialTemplateName: new(credentialTemplate.Name),
 			Data: &map[string][]byte{
 				"qwfp": []byte("arst"),
 				"test": nil,

@@ -29,7 +29,6 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/util/validation/field"
-	"k8s.io/utils/ptr"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 )
 
@@ -479,7 +478,7 @@ func TestDockyardsNodePoolValidateUpdate(t *testing.T) {
 				},
 				Spec: dockyardsv1.NodePoolSpec{
 					ControlPlane: true,
-					Replicas:     ptr.To(int32(1)),
+					Replicas:     new(int32(1)),
 				},
 			},
 			newNodePool: dockyardsv1.NodePool{
@@ -490,7 +489,7 @@ func TestDockyardsNodePoolValidateUpdate(t *testing.T) {
 				},
 				Spec: dockyardsv1.NodePoolSpec{
 					ControlPlane: true,
-					Replicas:     ptr.To(int32(0)),
+					Replicas:     new(int32(0)),
 				},
 			},
 			expected: apierrors.NewInvalid(
@@ -510,7 +509,7 @@ func TestDockyardsNodePoolValidateUpdate(t *testing.T) {
 					Labels:    labels,
 				},
 				Spec: dockyardsv1.NodePoolSpec{
-					Replicas: ptr.To(int32(2)),
+					Replicas: new(int32(2)),
 				},
 			},
 			newNodePool: dockyardsv1.NodePool{
@@ -520,7 +519,7 @@ func TestDockyardsNodePoolValidateUpdate(t *testing.T) {
 					Labels:    labels,
 				},
 				Spec: dockyardsv1.NodePoolSpec{
-					Replicas: ptr.To(int32(0)),
+					Replicas: new(int32(0)),
 				},
 			},
 		},
