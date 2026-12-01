@@ -86,6 +86,13 @@ spec:
           status:
             description: Status represents the observed node state.
             properties:
+              addresses:
+                description: |-
+                  Addresses contains all addresses reported to be in use on the node.
+                  Both IPv4 and IPv6 addresses are valid.
+                items:
+                  type: string
+                type: array
               cloudServiceID:
                 description: |-
                   Deprecated: This field is deprecated, use spec.providerID instead.

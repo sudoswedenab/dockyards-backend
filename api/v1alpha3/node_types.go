@@ -44,6 +44,10 @@ type NodeStatus struct {
 	CloudServiceID string `json:"cloudServiceID,omitempty"`
 	// SystemInfo contains runtime system details for the node.
 	SystemInfo *corev1.NodeSystemInfo `json:"systemInfo,omitempty"`
+
+	// Addresses contains all addresses reported to be in use on the node.
+	// Both IPv4 and IPv6 addresses are valid.
+	Addresses []string `json:"addresses,omitempty"`
 }
 
 // +kubebuilder:object:root=true
