@@ -42,10 +42,10 @@ import (
 )
 
 type TestEnvironment struct {
-	mgr           manager.Manager
-	environment   *envtest.Environment
-	c             client.Client
-	namespaceName string
+	mgr             manager.Manager
+	environment     *envtest.Environment
+	c               client.Client
+	namespaceName   string
 	publicNamespace string
 }
 

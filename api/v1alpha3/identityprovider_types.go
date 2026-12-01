@@ -26,7 +26,7 @@ const (
 // IdentityProviderSpec defines the desired identity provider configuration.
 type IdentityProviderSpec struct {
 	// DisplayName is the human-readable name shown for this identity provider.
-	DisplayName   *string                 `json:"displayName,omitempty"`
+	DisplayName *string `json:"displayName,omitempty"`
 	// OIDCConfigRef references a secret containing OIDC configuration.
 	OIDCConfigRef *corev1.SecretReference `json:"oidc,omitempty"`
 }
@@ -34,21 +34,21 @@ type IdentityProviderSpec struct {
 // OIDCConfig defines OpenID Connect provider and client settings.
 type OIDCConfig struct {
 	// ClientConfig contains OAuth client credentials and redirect settings.
-	ClientConfig         OIDCClientConfig    `json:"clientConfig"`
+	ClientConfig OIDCClientConfig `json:"clientConfig"`
 	// ProviderDiscoveryURL is the OIDC discovery URL used to fetch provider metadata.
-	ProviderDiscoveryURL *string             `json:"providerDiscoveryURL,omitempty"`
+	ProviderDiscoveryURL *string `json:"providerDiscoveryURL,omitempty"`
 	// ProviderConfig defines OIDC endpoints explicitly when discovery is not used.
-	ProviderConfig       *OIDCProviderConfig `json:"providerConfig,omitempty"`
+	ProviderConfig *OIDCProviderConfig `json:"providerConfig,omitempty"`
 	// CertificateAuthority is a PEM-encoded CA bundle used to verify provider TLS certificates.
-	CertificateAuthority string              `json:"certificateAuthority,omitempty"`
+	CertificateAuthority string `json:"certificateAuthority,omitempty"`
 }
 
 // OIDCClientConfig defines OAuth client settings used for OIDC authentication.
 type OIDCClientConfig struct {
 	// ClientID is the OAuth client identifier.
-	ClientID     string `json:"clientID"`
+	ClientID string `json:"clientID"`
 	// RedirectURL is the callback URL registered with the OIDC provider.
-	RedirectURL  string `json:"redirectURL"`
+	RedirectURL string `json:"redirectURL"`
 	// ClientSecret is the OAuth client secret.
 	ClientSecret string `json:"clientSecret,omitempty"`
 }
@@ -56,19 +56,19 @@ type OIDCClientConfig struct {
 // OIDCProviderConfig defines OIDC provider metadata and endpoint URLs.
 type OIDCProviderConfig struct {
 	// Issuer is the expected issuer identifier for ID tokens.
-	Issuer                      string   `json:"issuer"`
+	Issuer string `json:"issuer"`
 	// AuthorizationEndpoint is the OAuth authorization endpoint URL.
-	AuthorizationEndpoint       string   `json:"authorization_endpoint"`
+	AuthorizationEndpoint string `json:"authorization_endpoint"`
 	// TokenEndpoint is the OAuth token endpoint URL.
-	TokenEndpoint               string   `json:"token_endpoint"`
+	TokenEndpoint string `json:"token_endpoint"`
 	// DeviceAuthorizationEndpoint is the OAuth device authorization endpoint URL.
-	DeviceAuthorizationEndpoint string   `json:"device_authorization_endpoint,omitempty"`
+	DeviceAuthorizationEndpoint string `json:"device_authorization_endpoint,omitempty"`
 	// UserinfoEndpoint is the OpenID Connect userinfo endpoint URL.
-	UserinfoEndpoint            string   `json:"userinfo_endpoint,omitempty"`
+	UserinfoEndpoint string `json:"userinfo_endpoint,omitempty"`
 	// JWKSURI is the URL for the provider JSON Web Key Set.
-	JWKSURI                     string   `json:"jwks_uri"`
+	JWKSURI string `json:"jwks_uri"`
 	// IDTokenSigningAlgs lists supported signing algorithms for ID tokens.
-	IDTokenSigningAlgs          []string `json:"id_token_signing_alg_values_supported"`
+	IDTokenSigningAlgs []string `json:"id_token_signing_alg_values_supported"`
 }
 
 // +kubebuilder:object:root=true

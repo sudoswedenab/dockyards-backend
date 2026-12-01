@@ -33,10 +33,10 @@ import (
 // data structures, but rather do lookups via GetValueForKey(), this lookup
 // is very cheap.
 type ConfigManager struct {
-	client    client.Client
+	client              client.Client
 	backingConfigMapKey client.ObjectKey
-	data      atomic.Pointer[map[Key]string]
-	logger    *slog.Logger
+	data                atomic.Pointer[map[Key]string]
+	logger              *slog.Logger
 }
 
 var _ reconcile.Reconciler = &ConfigManager{}
@@ -44,14 +44,14 @@ var _ reconcile.Reconciler = &ConfigManager{}
 type ConfigManagerOption func(*ConfigManager)
 
 func WithLogger(logger *slog.Logger) ConfigManagerOption {
-	return func (m *ConfigManager) {
+	return func(m *ConfigManager) {
 		m.logger = logger
 	}
 }
 
 func NewConfigManager(mgr ctrl.Manager, backingConfigMapKey client.ObjectKey, options ...ConfigManagerOption) (*ConfigManager, error) {
 	result := &ConfigManager{
-		client: mgr.GetClient(),
+		client:              mgr.GetClient(),
 		backingConfigMapKey: backingConfigMapKey,
 	}
 
@@ -72,6 +72,7 @@ func NewConfigManager(mgr ctrl.Manager, backingConfigMapKey client.ObjectKey, op
 func NewFakeConfigManager(data map[Key]string) *ConfigManager {
 	result := &ConfigManager{}
 	result.data.Store(&data)
+
 	return result
 }
 
@@ -111,13 +112,14 @@ func (m *ConfigManager) GetValueForKey(key Key) (string, bool) {
 
 	configPtr := m.data.Load()
 	if configPtr == nil {
-		return "", false 
+		return "", false
 	}
 	config := *configPtr
 	if config == nil {
-		return "", false 
+		return "", false
 	}
 	value, ok := config[key]
+
 	return value, ok
 }
 
@@ -130,6 +132,7 @@ func (m *ConfigManager) GetValueOrDefault(key Key, defaultValue string) string {
 	if !ok {
 		return defaultValue
 	}
+
 	return value
 }
 

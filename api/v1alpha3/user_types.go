@@ -25,25 +25,25 @@ const (
 // UserSpec defines the desired user account configuration.
 type UserSpec struct {
 	// Email is the user's primary email address.
-	Email       string           `json:"email"`
+	Email string `json:"email"`
 	// DisplayName is the human-readable name for the user.
-	DisplayName string           `json:"displayName,omitempty"`
+	DisplayName string `json:"displayName,omitempty"`
 	// Password is the initial password value for this user.
-	Password    string           `json:"password"`
+	Password string `json:"password"`
 	// Phone is the user's phone number.
-	Phone       string           `json:"phone,omitempty"`
+	Phone string `json:"phone,omitempty"`
 	// Duration defines how long the user account remains active from creation time.
-	Duration    *metav1.Duration `json:"duration,omitempty"`
+	Duration *metav1.Duration `json:"duration,omitempty"`
 	// ProviderID identifies the backing provider user resource.
-	ProviderID  string           `json:"providerID,omitempty"`
+	ProviderID string `json:"providerID,omitempty"`
 }
 
 // UserStatus defines the observed state of a user account.
 type UserStatus struct {
 	// Conditions represents the latest available observations of user state.
-	Conditions          []metav1.Condition `json:"conditions,omitempty"`
+	Conditions []metav1.Condition `json:"conditions,omitempty"`
 	// ExpirationTimestamp is when the user account is expected to expire.
-	ExpirationTimestamp *metav1.Time       `json:"expirationTimestamp,omitempty"`
+	ExpirationTimestamp *metav1.Time `json:"expirationTimestamp,omitempty"`
 }
 
 // +kubebuilder:object:root=true
@@ -61,7 +61,7 @@ type User struct {
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
 	// Spec defines the desired user account configuration.
-	Spec   UserSpec   `json:"spec,omitempty"`
+	Spec UserSpec `json:"spec,omitempty"`
 	// Status represents the observed user account state.
 	Status UserStatus `json:"status,omitempty"`
 }

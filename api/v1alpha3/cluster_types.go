@@ -40,7 +40,7 @@ type ClusterAPIEndpoint struct {
 	// Host is the DNS name or IP address of the API endpoint.
 	Host string `json:"host"`
 	// Port is the TCP port exposed by the API endpoint.
-	Port int32  `json:"port"`
+	Port int32 `json:"port"`
 }
 
 func (e *ClusterAPIEndpoint) IsValid() bool {
@@ -212,45 +212,45 @@ func (o *ClusterAdvancedOptions) IsZero() bool {
 // ClusterSpec defines the desired configuration of a Dockyards cluster.
 type ClusterSpec struct {
 	// Version is the desired Kubernetes version for the cluster.
-	Version                  string                                   `json:"version,omitempty"`
+	Version string `json:"version,omitempty"`
 	// NoDefaultIngressProvider disables installation of the default ingress provider.
-	NoDefaultIngressProvider bool                                     `json:"noDefaultIngressProvider,omitempty"`
+	NoDefaultIngressProvider bool `json:"noDefaultIngressProvider,omitempty"`
 	// Upgrades lists requested version upgrades for the cluster.
-	Upgrades                 []ClusterUpgrade                         `json:"upgrades,omitempty"`
+	Upgrades []ClusterUpgrade `json:"upgrades,omitempty"`
 	// BlockDeletion prevents cluster deletion while set to true.
-	BlockDeletion            bool                                     `json:"blockDeletion,omitempty"`
+	BlockDeletion bool `json:"blockDeletion,omitempty"`
 	// AllocateInternalIP requests allocation of an internal API endpoint IP.
-	AllocateInternalIP       bool                                     `json:"allocateInternalIP,omitempty"`
+	AllocateInternalIP bool `json:"allocateInternalIP,omitempty"`
 	// IPPoolRef references the IP pool used for API endpoint allocation.
-	IPPoolRef                *corev1.TypedLocalObjectReference        `json:"ipPoolRef,omitempty"`
+	IPPoolRef *corev1.TypedLocalObjectReference `json:"ipPoolRef,omitempty"`
 	// Duration defines the cluster lifetime from creation time.
-	Duration                 *metav1.Duration                         `json:"duration,omitempty"`
+	Duration *metav1.Duration `json:"duration,omitempty"`
 	// NoDefaultNetworkPlugin disables installation of the default network plugin.
-	NoDefaultNetworkPlugin   bool                                     `json:"noDefaultNetworkPlugin,omitempty"`
+	NoDefaultNetworkPlugin bool `json:"noDefaultNetworkPlugin,omitempty"`
 	// PodSubnets configures CIDR ranges used for pod networking.
-	PodSubnets               []string                                 `json:"podSubnets,omitempty"`
+	PodSubnets []string `json:"podSubnets,omitempty"`
 	// ServiceSubnets configures CIDR ranges used for service networking.
-	ServiceSubnets           []string                                 `json:"serviceSubnets,omitempty"`
+	ServiceSubnets []string `json:"serviceSubnets,omitempty"`
 	// AuthenticationConfig provides custom Kubernetes API authentication settings.
-	AuthenticationConfig     *apiserverv1.AuthenticationConfiguration `json:"authenticationConfig,omitempty"`
+	AuthenticationConfig *apiserverv1.AuthenticationConfiguration `json:"authenticationConfig,omitempty"`
 	// Advanced contains platform-specific override settings.
-	Advanced                 ClusterAdvancedOptions                   `json:"advanced,omitempty,omitzero"`
+	Advanced ClusterAdvancedOptions `json:"advanced,omitempty,omitzero"`
 }
 
 // ClusterStatus defines the observed state of a Dockyards cluster.
 type ClusterStatus struct {
 	// Conditions represents the latest available observations of cluster state.
-	Conditions          []metav1.Condition `json:"conditions,omitempty"`
+	Conditions []metav1.Condition `json:"conditions,omitempty"`
 	// ClusterServiceID identifies the corresponding cluster in backend services.
-	ClusterServiceID    string             `json:"clusterServiceID,omitempty"`
+	ClusterServiceID string `json:"clusterServiceID,omitempty"`
 	// Version is the currently observed Kubernetes version.
-	Version             string             `json:"version,omitempty"`
+	Version string `json:"version,omitempty"`
 	// DNSZones lists DNS zones assigned to the cluster.
-	DNSZones            []string           `json:"dnsZones,omitempty"`
+	DNSZones []string `json:"dnsZones,omitempty"`
 	// APIEndpoint is the observed external Kubernetes API endpoint.
-	APIEndpoint         ClusterAPIEndpoint `json:"apiEndpoint,omitempty"`
+	APIEndpoint ClusterAPIEndpoint `json:"apiEndpoint,omitempty"`
 	// ExpirationTimestamp is when the cluster is expected to expire.
-	ExpirationTimestamp *metav1.Time       `json:"expirationTimestamp,omitempty"`
+	ExpirationTimestamp *metav1.Time `json:"expirationTimestamp,omitempty"`
 }
 
 // +kubebuilder:object:root=true
@@ -267,7 +267,7 @@ type Cluster struct {
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
 	// Spec defines the desired cluster configuration.
-	Spec   ClusterSpec   `json:"spec,omitempty"`
+	Spec ClusterSpec `json:"spec,omitempty"`
 	// Status represents the observed cluster state.
 	Status ClusterStatus `json:"status,omitempty"`
 }

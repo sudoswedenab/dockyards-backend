@@ -276,7 +276,7 @@ func (h *handler) UpdateGlobalInvitation(ctx context.Context, organizationName s
 
 	member := dockyardsv1.Member{
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      user.Name,
+			Name: user.Name,
 			Labels: map[string]string{
 				dockyardsv1.LabelOrganizationName: organizationName,
 				dockyardsv1.LabelRoleName:         string(invitation.Spec.Role),

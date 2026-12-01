@@ -25,15 +25,15 @@ const (
 // CredentialOption defines one configurable credential input.
 type CredentialOption struct {
 	// Default is the prefilled value for this option.
-	Default     string `json:"default,omitempty"`
+	Default string `json:"default,omitempty"`
 	// DisplayName is the human-readable label shown for this option.
 	DisplayName string `json:"displayName,omitempty"`
 	// Key is the unique identifier used when storing this option value.
-	Key         string `json:"key"`
+	Key string `json:"key"`
 	// Plaintext indicates whether the value should be treated as non-secret.
-	Plaintext   bool   `json:"plaintext,omitempty"`
+	Plaintext bool `json:"plaintext,omitempty"`
 	// Type defines the expected input type for this option.
-	Type        string `json:"type,omitempty"`
+	Type string `json:"type,omitempty"`
 }
 
 // CredentialTemplateSpec defines a reusable set of credential options.

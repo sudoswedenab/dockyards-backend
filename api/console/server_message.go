@@ -21,11 +21,12 @@ import (
 )
 
 type ServerMessageKind uint8
+
 const (
-	ServerMessageKindInvalid        ServerMessageKind = 0
-	ServerMessageKindConnect        ServerMessageKind = '>'
-	ServerMessageKindDisconnect 	ServerMessageKind = '<'
-	ServerMessageKindInput          ServerMessageKind = '.'
+	ServerMessageKindInvalid    ServerMessageKind = 0
+	ServerMessageKindConnect    ServerMessageKind = '>'
+	ServerMessageKindDisconnect ServerMessageKind = '<'
+	ServerMessageKindInput      ServerMessageKind = '.'
 )
 
 // Sent to client when connection as a response to ClientConnect when it
@@ -48,9 +49,9 @@ type ServerInput struct {
 }
 
 type ServerMessage struct {
-	Connect      ServerConnect
-	Disconnect   ServerDisconnect
-	Input        ServerInput
+	Connect    ServerConnect
+	Disconnect ServerDisconnect
+	Input      ServerInput
 
 	Kind ServerMessageKind
 }
@@ -59,6 +60,7 @@ func ServerMessageConnect(streamID uint16) ServerMessage {
 	var message ServerMessage
 	message.Kind = ServerMessageKindConnect
 	message.Connect.StreamID = streamID
+
 	return message
 }
 
@@ -66,6 +68,7 @@ func ServerMessageDisconnect(streamID uint16) ServerMessage {
 	var message ServerMessage
 	message.Kind = ServerMessageKindDisconnect
 	message.Disconnect.StreamID = streamID
+
 	return message
 }
 
@@ -74,6 +77,7 @@ func ServerMessageInput(streamID uint16, data []byte) ServerMessage {
 	message.Kind = ServerMessageKindInput
 	message.Input.StreamID = streamID
 	message.Input.Data = data
+
 	return message
 }
 
@@ -90,12 +94,15 @@ func ParseServerMessage(raw []byte) (ServerMessage, error) {
 		return m, nil
 	case ServerMessageKindConnect:
 		err = m.Connect.decode(b)
+
 		return m, err
 	case ServerMessageKindDisconnect:
 		err = m.Disconnect.decode(b)
+
 		return m, err
 	case ServerMessageKindInput:
 		err = m.Input.decode(b)
+
 		return m, err
 	default:
 		return ServerMessage{}, fmt.Errorf("unknown message kind: %v", m.Kind)
@@ -148,6 +155,7 @@ func (m *ServerInput) decode(b *bytes.Buffer) error {
 		return err
 	}
 	m.Data = b.Bytes()
+
 	return nil
 }
 

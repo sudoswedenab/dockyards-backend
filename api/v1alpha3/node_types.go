@@ -33,17 +33,17 @@ type NodeSpec struct {
 type NodeStatus struct {
 	// Deprecated: This field is deprecated and will be removed in the next version.
 	// ClusterServiceID is the legacy backend identifier for this node.
-	ClusterServiceID string              `json:"clusterServiceID,omitempty"`
+	ClusterServiceID string `json:"clusterServiceID,omitempty"`
 	// Conditions represents the latest available observations of node state.
-	Conditions       []metav1.Condition  `json:"conditions,omitempty"`
+	Conditions []metav1.Condition `json:"conditions,omitempty"`
 	// Resources reports allocatable compute resources on this node.
-	Resources        corev1.ResourceList `json:"resources,omitempty"`
+	Resources corev1.ResourceList `json:"resources,omitempty"`
 
 	// Deprecated: This field is deprecated, use spec.providerID instead.
 	// CloudServiceID is the legacy cloud provider identifier for this node.
-	CloudServiceID string                 `json:"cloudServiceID,omitempty"`
+	CloudServiceID string `json:"cloudServiceID,omitempty"`
 	// SystemInfo contains runtime system details for the node.
-	SystemInfo     *corev1.NodeSystemInfo `json:"systemInfo,omitempty"`
+	SystemInfo *corev1.NodeSystemInfo `json:"systemInfo,omitempty"`
 }
 
 // +kubebuilder:object:root=true
@@ -62,7 +62,7 @@ type Node struct {
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
 	// Spec defines the desired node configuration.
-	Spec   NodeSpec   `json:"spec,omitempty"`
+	Spec NodeSpec `json:"spec,omitempty"`
 	// Status represents the observed node state.
 	Status NodeStatus `json:"status,omitempty"`
 }

@@ -32,19 +32,19 @@ const (
 // ReleaseSpec defines the desired release query configuration.
 type ReleaseSpec struct {
 	// Type selects which release catalog is queried.
-	Type   ReleaseType `json:"type"`
+	Type ReleaseType `json:"type"`
 	// Ranges filters versions using semver ranges.
-	Ranges []string    `json:"ranges,omitempty"`
+	Ranges []string `json:"ranges,omitempty"`
 }
 
 // ReleaseStatus defines the observed release catalog state.
 type ReleaseStatus struct {
 	// LatestVersion is the newest version matching the requested criteria.
-	LatestVersion string   `json:"latestVersion,omitempty"`
+	LatestVersion string `json:"latestVersion,omitempty"`
 	// Versions lists all discovered versions matching the requested criteria.
-	Versions      []string `json:"versions,omitempty"`
+	Versions []string `json:"versions,omitempty"`
 	// LatestURL is an optional download URL for the latest version.
-	LatestURL     *string  `json:"latestURL,omitempty"`
+	LatestURL *string `json:"latestURL,omitempty"`
 }
 
 // +kubebuilder:object:root=true
@@ -57,7 +57,7 @@ type Release struct {
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
 	// Spec defines the desired release query configuration.
-	Spec   ReleaseSpec   `json:"spec,omitempty"`
+	Spec ReleaseSpec `json:"spec,omitempty"`
 	// Status represents the observed release catalog state.
 	Status ReleaseStatus `json:"status,omitempty"`
 }

@@ -30,9 +30,9 @@ const StorageResourceTypeHostPath = "HostPath"
 // NodePoolStorageResource defines an additional storage resource exposed by nodes in the pool.
 type NodePoolStorageResource struct {
 	// Name is the resource name advertised on nodes.
-	Name     string            `json:"name"`
+	Name string `json:"name"`
 	// Type defines the storage backing type.
-	Type     string            `json:"type,omitempty"`
+	Type string `json:"type,omitempty"`
 	// Quantity is the allocatable amount exposed for this resource.
 	Quantity resource.Quantity `json:"quantity"`
 }
@@ -46,41 +46,41 @@ type NodePoolSecurity struct {
 // NodePoolSpec defines the desired configuration of a node pool.
 type NodePoolSpec struct {
 	// Replicas is the desired number of nodes in the pool.
-	Replicas         *int32                       `json:"replicas,omitempty"`
+	Replicas *int32 `json:"replicas,omitempty"`
 	// ControlPlane marks nodes in this pool as control plane nodes.
-	ControlPlane     bool                         `json:"controlPlane,omitempty"`
+	ControlPlane bool `json:"controlPlane,omitempty"`
 	// LoadBalancer marks nodes in this pool as load balancer nodes.
-	LoadBalancer     bool                         `json:"loadBalancer,omitempty"`
+	LoadBalancer bool `json:"loadBalancer,omitempty"`
 	// DedicatedRole prevents scheduling general workloads on these nodes.
-	DedicatedRole    bool                         `json:"dedicatedRole,omitempty"`
+	DedicatedRole bool `json:"dedicatedRole,omitempty"`
 	// Resources configures requested compute resources per node.
-	Resources        corev1.ResourceList          `json:"resources,omitempty"`
+	Resources corev1.ResourceList `json:"resources,omitempty"`
 	// Storage enables storage capabilities for nodes in this pool.
-	Storage          bool                         `json:"storage,omitempty"`
+	Storage bool `json:"storage,omitempty"`
 	// StorageResources defines additional storage resource capacities per node.
-	StorageResources []NodePoolStorageResource    `json:"storageResources,omitempty"`
+	StorageResources []NodePoolStorageResource `json:"storageResources,omitempty"`
 	// ReleaseRef references the OS or image release used by this node pool.
-	ReleaseRef       *corev1.TypedObjectReference `json:"releaseRef,omitempty"`
+	ReleaseRef *corev1.TypedObjectReference `json:"releaseRef,omitempty"`
 	// Security defines security settings applied to nodes in this pool.
-	Security         NodePoolSecurity             `json:"security,omitempty"`
+	Security NodePoolSecurity `json:"security,omitempty"`
 	// NodeAnnotations are applied to Kubernetes Node objects created from this pool.
-	NodeAnnotations  map[string]string            `json:"nodeAnnotations,omitempty"`
+	NodeAnnotations map[string]string `json:"nodeAnnotations,omitempty"`
 	// NodeLabels are applied to Kubernetes Node objects created from this pool.
-	NodeLabels       map[string]string            `json:"nodeLabels,omitempty"`
+	NodeLabels map[string]string `json:"nodeLabels,omitempty"`
 	// NodeTaints are applied to Kubernetes Node objects created from this pool.
-	NodeTaints       map[string]string            `json:"nodeTaints,omitempty"`
+	NodeTaints map[string]string `json:"nodeTaints,omitempty"`
 	// NodeClassRef references a NodeClass used for node scheduling defaults.
-	NodeClassRef     *corev1.TypedObjectReference `json:"nodeClassRef,omitempty"`
+	NodeClassRef *corev1.TypedObjectReference `json:"nodeClassRef,omitempty"`
 }
 
 // NodePoolStatus defines the observed state of a node pool.
 type NodePoolStatus struct {
 	// Conditions represents the latest available observations of node pool state.
-	Conditions       []metav1.Condition  `json:"conditions,omitempty"`
+	Conditions []metav1.Condition `json:"conditions,omitempty"`
 	// ClusterServiceID identifies the corresponding node pool in backend services.
-	ClusterServiceID string              `json:"clusterServiceID,omitempty"`
+	ClusterServiceID string `json:"clusterServiceID,omitempty"`
 	// Resources reports aggregate observed resources across nodes in this pool.
-	Resources        corev1.ResourceList `json:"resources,omitempty"`
+	Resources corev1.ResourceList `json:"resources,omitempty"`
 }
 
 // +kubebuilder:object:root=true
@@ -95,7 +95,7 @@ type NodePool struct {
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
 	// Spec defines the desired node pool configuration.
-	Spec   NodePoolSpec   `json:"spec,omitempty"`
+	Spec NodePoolSpec `json:"spec,omitempty"`
 	// Status represents the observed node pool state.
 	Status NodePoolStatus `json:"status,omitempty"`
 }

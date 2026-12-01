@@ -24,15 +24,15 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/golang-jwt/jwt/v5"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
-	"github.com/golang-jwt/jwt/v5"
 )
 
 const (
-	AccessTokenPrivateKeyKey  = "accessTokenPrivateKey"
-	ECPrivateKeyKey           = "EC PRIVATE KEY"
+	AccessTokenPrivateKeyKey = "accessTokenPrivateKey"
+	ECPrivateKeyKey          = "EC PRIVATE KEY"
 )
 
 func GetAccessKey(ctx context.Context, c client.Client, systemNamespace string) (*ecdsa.PublicKey, error) {
@@ -89,8 +89,10 @@ func TokenFromRequest(r *http.Request) (string, error) {
 			if err != nil {
 				return "", err
 			}
+
 			return string(token), nil
 		}
+
 		return "", fmt.Errorf("subprotocol 'base64url.bearer.authorization.k8s.io.<base64token>' was not provided")
 	}
 
@@ -126,7 +128,7 @@ func SubjectFromRequest(r *http.Request, accessKey *ecdsa.PublicKey) (string, er
 	return token.Claims.GetSubject()
 }
 
-type subjectKey struct {}
+type subjectKey struct{}
 
 func WithSubject(ctx context.Context, subject string) context.Context {
 	return context.WithValue(ctx, subjectKey{}, subject)
@@ -137,6 +139,7 @@ func SubjectFrom(ctx context.Context) string {
 	if !ok {
 		return ""
 	}
+
 	return value
 }
 

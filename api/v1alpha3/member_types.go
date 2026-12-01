@@ -36,7 +36,7 @@ type Role string
 // MemberSpec defines the desired organization membership.
 type MemberSpec struct {
 	// Role is the role granted to the referenced user.
-	Role    Role                             `json:"role"`
+	Role Role `json:"role"`
 	// UserRef references the user resource for this membership.
 	UserRef corev1.TypedLocalObjectReference `json:"userRef"`
 }
@@ -44,11 +44,11 @@ type MemberSpec struct {
 // MemberStatus defines the observed state of an organization member.
 type MemberStatus struct {
 	// Conditions represents the latest available observations of membership state.
-	Conditions  []metav1.Condition `json:"conditions,omitempty"`
+	Conditions []metav1.Condition `json:"conditions,omitempty"`
 	// DisplayName is the current display name of the referenced user.
-	DisplayName *string            `json:"displayName,omitempty"`
+	DisplayName *string `json:"displayName,omitempty"`
 	// Email is the current email address of the referenced user.
-	Email       *string            `json:"email,omitempty"`
+	Email *string `json:"email,omitempty"`
 }
 
 // +kubebuilder:object:root=true
@@ -62,7 +62,7 @@ type Member struct {
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
 	// Spec defines the desired membership configuration.
-	Spec   MemberSpec   `json:"spec,omitempty"`
+	Spec MemberSpec `json:"spec,omitempty"`
 	// Status represents the observed membership state.
 	Status MemberStatus `json:"status,omitempty"`
 }

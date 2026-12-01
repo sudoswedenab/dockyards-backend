@@ -32,9 +32,9 @@ const (
 // WorkloadTemplateSpec defines the desired workload template content.
 type WorkloadTemplateSpec struct {
 	// Source contains the template source content.
-	Source string               `json:"source,omitempty"`
+	Source string `json:"source,omitempty"`
 	// Type identifies the template format used in Source.
-	Type   WorkloadTemplateType `json:"type"`
+	Type WorkloadTemplateType `json:"type"`
 }
 
 // WorkloadTemplateStatus defines the observed state of a workload template.
@@ -53,7 +53,7 @@ type WorkloadTemplate struct {
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
 	// Spec defines the desired workload template content.
-	Spec   WorkloadTemplateSpec   `json:"spec,omitempty"`
+	Spec WorkloadTemplateSpec `json:"spec,omitempty"`
 	// Status represents the observed workload template state.
 	Status WorkloadTemplateStatus `json:"status,omitempty"`
 }
