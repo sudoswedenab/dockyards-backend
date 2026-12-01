@@ -26,7 +26,7 @@ const (
 // DNSZoneClaimStatus defines the observed state of a DNSZoneClaim.
 type DNSZoneClaimStatus struct {
 	// Conditions represents the latest available observations of claim state.
-	Conditions []metav1.Condition                `json:"conditions,omitempty"`
+	Conditions []metav1.Condition `json:"conditions,omitempty"`
 	// DNSZoneRef references the DNSZone allocated for this claim.
 	DNSZoneRef *corev1.TypedLocalObjectReference `json:"dnsZoneRef,omitempty"`
 }

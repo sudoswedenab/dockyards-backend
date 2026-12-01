@@ -26,7 +26,7 @@ const (
 // OrganizationVoucherSpec defines the desired organization voucher data.
 type OrganizationVoucherSpec struct {
 	// Code is the voucher code presented during redemption.
-	Code    string                       `json:"code"`
+	Code string `json:"code"`
 	// PoolRef references the voucher pool this voucher belongs to.
 	PoolRef *corev1.TypedObjectReference `json:"poolRef"`
 }
@@ -49,7 +49,7 @@ type OrganizationVoucher struct {
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
 	// Spec defines the desired organization voucher data.
-	Spec   OrganizationVoucherSpec   `json:"spec,omitempty"`
+	Spec OrganizationVoucherSpec `json:"spec,omitempty"`
 	// Status represents the observed voucher state.
 	Status OrganizationVoucherStatus `json:"status,omitempty"`
 }

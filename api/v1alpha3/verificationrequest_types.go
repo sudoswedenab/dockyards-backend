@@ -27,17 +27,17 @@ const (
 // VerificationRequestSpec defines the desired verification request payload.
 type VerificationRequestSpec struct {
 	// Code is the verification code expected from the user.
-	Code     string                           `json:"code"`
+	Code string `json:"code"`
 	// Subject is the message subject line sent to the user.
-	Subject  string                           `json:"subject"`
+	Subject string `json:"subject"`
 	// BodyHTML is the optional HTML message body.
-	BodyHTML string                           `json:"bodyHTML,omitempty"`
+	BodyHTML string `json:"bodyHTML,omitempty"`
 	// BodyText is the plain-text message body.
-	BodyText string                           `json:"bodyText"`
+	BodyText string `json:"bodyText"`
 	// UserRef references the user receiving this verification request.
-	UserRef  corev1.TypedLocalObjectReference `json:"userRef"`
+	UserRef corev1.TypedLocalObjectReference `json:"userRef"`
 	// Duration defines how long the verification request remains valid.
-	Duration *metav1.Duration                 `json:"duration,omitempty"`
+	Duration *metav1.Duration `json:"duration,omitempty"`
 }
 
 // VerificationRequestStatus defines the observed state of a verification request.
@@ -61,7 +61,7 @@ type VerificationRequest struct {
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
 	// Spec defines the desired verification request payload.
-	Spec   VerificationRequestSpec   `json:"spec,omitempty"`
+	Spec VerificationRequestSpec `json:"spec,omitempty"`
 	// Status represents the observed verification request state.
 	Status VerificationRequestStatus `json:"status,omitempty"`
 }

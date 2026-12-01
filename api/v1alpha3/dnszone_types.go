@@ -25,7 +25,7 @@ const (
 // DNSZoneSpec defines the desired DNS zone configuration.
 type DNSZoneSpec struct {
 	// Name is the fully qualified DNS zone name.
-	Name       string `json:"name"`
+	Name string `json:"name"`
 	// ProviderID identifies the external DNS provider zone resource.
 	ProviderID string `json:"providerID,omitempty"`
 }
@@ -49,7 +49,7 @@ type DNSZone struct {
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
 	// Spec defines the desired DNS zone configuration.
-	Spec   DNSZoneSpec   `json:"spec,omitempty"`
+	Spec DNSZoneSpec `json:"spec,omitempty"`
 	// Status represents the observed DNS zone state.
 	Status DNSZoneStatus `json:"status,omitempty"`
 }

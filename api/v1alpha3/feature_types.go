@@ -38,7 +38,7 @@ type Feature struct {
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
 	// Spec defines the desired feature configuration.
-	Spec   FeatureSpec   `json:"spec,omitempty"`
+	Spec FeatureSpec `json:"spec,omitempty"`
 	// Status represents the observed feature state.
 	Status FeatureStatus `json:"status,omitempty"`
 }

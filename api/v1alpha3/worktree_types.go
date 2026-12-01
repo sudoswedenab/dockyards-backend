@@ -31,13 +31,13 @@ type WorktreeSpec struct {
 // WorktreeStatus defines the observed state of a worktree.
 type WorktreeStatus struct {
 	// Conditions represents the latest available observations of worktree state.
-	Conditions    []metav1.Condition `json:"conditions,omitempty"`
+	Conditions []metav1.Condition `json:"conditions,omitempty"`
 	// URL is the remote URL where this worktree can be accessed.
-	URL           *string            `json:"url,omitempty"`
+	URL *string `json:"url,omitempty"`
 	// ReferenceName is the branch or ref name currently associated with the worktree.
-	ReferenceName *string            `json:"referenceName,omitempty"`
+	ReferenceName *string `json:"referenceName,omitempty"`
 	// CommitHash is the current commit hash for the worktree.
-	CommitHash    *string            `json:"commitHash,omitempty"`
+	CommitHash *string `json:"commitHash,omitempty"`
 }
 
 // +kubebuilder:object:root=true
@@ -48,7 +48,7 @@ type Worktree struct {
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
 	// Spec defines the desired worktree contents.
-	Spec   WorktreeSpec   `json:"spec,omitempty"`
+	Spec WorktreeSpec `json:"spec,omitempty"`
 	// Status represents the observed worktree state.
 	Status WorktreeStatus `json:"status,omitempty"`
 }

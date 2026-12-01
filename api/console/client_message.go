@@ -21,12 +21,13 @@ import (
 )
 
 type ClientMessageKind uint8
+
 const (
-	ClientMessageKindInvalid        ClientMessageKind = 0
-	ClientMessageKindConnect        ClientMessageKind = '>'
-	ClientMessageKindDisconnect 	ClientMessageKind = '<'
-	ClientMessageKindInput          ClientMessageKind = '.'
-	ClientMessageKindResize         ClientMessageKind = '='
+	ClientMessageKindInvalid    ClientMessageKind = 0
+	ClientMessageKindConnect    ClientMessageKind = '>'
+	ClientMessageKindDisconnect ClientMessageKind = '<'
+	ClientMessageKindInput      ClientMessageKind = '.'
+	ClientMessageKindResize     ClientMessageKind = '='
 )
 
 // This is sent to the server when start using a resource.
@@ -62,16 +63,16 @@ type ClientResize struct {
 }
 
 type ClientMessage struct {
-	Connect      ClientConnect
-	Disconnect   ClientDisconnect
-	Input        ClientInput
-	Resize       ClientResize
+	Connect    ClientConnect
+	Disconnect ClientDisconnect
+	Input      ClientInput
+	Resize     ClientResize
 
 	Kind ClientMessageKind
 }
 
 func (m *ClientMessage) StreamID() uint16 {
-	switch (m.Kind) {
+	switch m.Kind {
 	case ClientMessageKindInvalid:
 		return 0
 	case ClientMessageKindConnect:
@@ -92,6 +93,7 @@ func ClientMessageConnect(streamID uint16, resourceName string) ClientMessage {
 	m.Kind = ClientMessageKindConnect
 	m.Connect.StreamID = streamID
 	m.Connect.ResourceName = resourceName
+
 	return m
 }
 
@@ -99,6 +101,7 @@ func ClientMessageDisconnect(streamID uint16, resourceName string) ClientMessage
 	var m ClientMessage
 	m.Kind = ClientMessageKindDisconnect
 	m.Disconnect.StreamID = streamID
+
 	return m
 }
 
@@ -107,6 +110,7 @@ func ClientMessageInput(streamID uint16, data []byte) ClientMessage {
 	m.Kind = ClientMessageKindInput
 	m.Input.StreamID = streamID
 	m.Input.Data = data
+
 	return m
 }
 
@@ -118,6 +122,7 @@ func ClientMessageResize(streamID uint16, rows uint16, cols uint16, xpixel uint1
 	m.Resize.Cols = cols
 	m.Resize.XPixel = xpixel
 	m.Resize.YPixel = ypixel
+
 	return m
 }
 
@@ -134,15 +139,19 @@ func DecodeClientMessage(raw []byte) (ClientMessage, error) {
 		return m, nil
 	case ClientMessageKindConnect:
 		err = m.Connect.decode(b)
+
 		return m, err
 	case ClientMessageKindDisconnect:
 		err = m.Disconnect.decode(b)
+
 		return m, err
 	case ClientMessageKindInput:
 		err = m.Input.decode(b)
+
 		return m, err
 	case ClientMessageKindResize:
 		err = m.Resize.decode(b)
+
 		return m, err
 	default:
 		return ClientMessage{}, fmt.Errorf("unknown message kind: %v", m.Kind)
@@ -179,6 +188,7 @@ func (m *ClientConnect) decode(b *bytes.Buffer) error {
 		return err
 	}
 	m.ResourceName = b.String()
+
 	return nil
 }
 
@@ -210,6 +220,7 @@ func (m *ClientInput) decode(b *bytes.Buffer) error {
 		return err
 	}
 	m.Data = b.Bytes()
+
 	return nil
 }
 

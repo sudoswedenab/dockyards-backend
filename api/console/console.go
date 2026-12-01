@@ -30,13 +30,14 @@ import (
 )
 
 type EventKind int
+
 const (
 	EventKindAuthorizationChange EventKind = iota
 	EventKindInput
 )
 
 type AuthorizationChange struct {
-	IsAllowed    bool
+	IsAllowed bool
 }
 
 type Event struct {
@@ -53,24 +54,24 @@ func AuthorizationChangeEvent(stream *Stream, isAllowed bool) Event {
 			IsAllowed: isAllowed,
 		},
 		Stream: stream,
-		Kind: EventKindAuthorizationChange,
+		Kind:   EventKindAuthorizationChange,
 	}
 }
 
 func InputEvent(stream *Stream, input []byte) Event {
 	return Event{
-		Input: input,
+		Input:  input,
 		Stream: stream,
-		Kind: EventKindInput,
+		Kind:   EventKindInput,
 	}
 }
 
 type RequestHandlerOptions struct {
-	Events     chan Event
-	AccessKey  *ecdsa.PublicKey
-	Upgrader   *websocket.Upgrader
-	IsAllowed  func(ctx context.Context, server *Server, stream *Stream) bool
-	Start      func(ctx context.Context, server *Server, stream *Stream) error
+	Events    chan Event
+	AccessKey *ecdsa.PublicKey
+	Upgrader  *websocket.Upgrader
+	IsAllowed func(ctx context.Context, server *Server, stream *Stream) bool
+	Start     func(ctx context.Context, server *Server, stream *Stream) error
 }
 
 func HandleRequest(w http.ResponseWriter, r *http.Request, options RequestHandlerOptions) {
@@ -93,12 +94,12 @@ func HandleRequest(w http.ResponseWriter, r *http.Request, options RequestHandle
 	}
 
 	console := NewServer(ServerOptions{
-		Subject: subject,
-		Context: r.Context(),
-		Conn: conn,
-		Events: options.Events,
+		Subject:   subject,
+		Context:   r.Context(),
+		Conn:      conn,
+		Events:    options.Events,
 		IsAllowed: options.IsAllowed,
-		Start: options.Start,
+		Start:     options.Start,
 	})
 	defer console.Close()
 
@@ -112,10 +113,10 @@ func HandleRequest(w http.ResponseWriter, r *http.Request, options RequestHandle
 
 type Stream struct {
 	Cancel func()
-	Done func() <-chan struct{}
+	Done   func() <-chan struct{}
 
-	ID uint16
-	Input chan ClientMessage
+	ID           uint16
+	Input        chan ClientMessage
 	ResourceName string
 
 	server *Server
@@ -133,13 +134,13 @@ func (c *Stream) Close() {
 }
 
 type ServerOptions struct {
-	Subject      string
-	Context      context.Context
-	Conn         *websocket.Conn
-	Events       chan Event
+	Subject string
+	Context context.Context
+	Conn    *websocket.Conn
+	Events  chan Event
 
-	IsAllowed        func(ctx context.Context, server *Server, stream *Stream) bool
-	Start            func(ctx context.Context, server *Server, stream *Stream) error
+	IsAllowed func(ctx context.Context, server *Server, stream *Stream) bool
+	Start     func(ctx context.Context, server *Server, stream *Stream) error
 }
 
 type Server struct {
@@ -148,18 +149,19 @@ type Server struct {
 	mtx     sync.Mutex
 	streams map[uint16]*Stream
 
-	sendToClient  chan []byte
-	cancel func()
+	sendToClient chan []byte
+	cancel       func()
 }
 
 func NewServer(options ServerOptions) *Server {
 	ctx, cancel := context.WithCancel(options.Context)
 	options.Context = ctx
+
 	return &Server{
 		ServerOptions: options,
 
 		sendToClient: make(chan []byte, 1024),
-		cancel: cancel,
+		cancel:       cancel,
 	}
 }
 
@@ -183,15 +185,18 @@ func (s *Server) Run() error {
 		if err != nil {
 			if websocket.IsUnexpectedCloseError(err) {
 				logger.Info("closing connection", "err", err)
+
 				break
 			}
 			logger.Error("could not read message", "err", err)
+
 			continue
 		}
 
 		err = s.handleMessage(m)
 		if err != nil {
 			logger.Error("could not handle message", "err", err)
+
 			continue
 		}
 	}
@@ -229,6 +234,7 @@ func (s *Server) connect(m ClientConnect) error {
 			return nil
 		}
 		s.sendToClient <- ServerMessageDisconnect(m.StreamID).Encode(&bytes.Buffer{})
+
 		return errors.New("client tried to connect with an id that is already in use")
 	}
 
@@ -238,14 +244,15 @@ func (s *Server) connect(m ClientConnect) error {
 	ctx := context.Background()
 
 	stream = &Stream{
-		ID: m.StreamID,
-		Input: make(chan ClientMessage, 1024),
+		ID:           m.StreamID,
+		Input:        make(chan ClientMessage, 1024),
 		ResourceName: m.ResourceName,
-		server: s,
+		server:       s,
 	}
 	err := s.Start(ctx, s, stream)
 	if err != nil {
 		s.sendToClient <- ServerMessageDisconnect(m.StreamID).Encode(&bytes.Buffer{})
+
 		return fmt.Errorf("could not start connection: %w", err)
 	}
 	s.sendToClient <- ServerMessageConnect(m.StreamID).Encode(&bytes.Buffer{})
@@ -270,6 +277,7 @@ func (s *Server) disconnect(m ClientDisconnect) error {
 	}
 
 	stream.Close()
+
 	return nil
 }
 
@@ -283,6 +291,7 @@ func (s *Server) input(m ClientInput) error {
 
 	if !s.IsAllowed(s.Context, s, stream) {
 		stream.Close()
+
 		return errors.New("client is not allowed to access resource")
 	}
 
@@ -301,6 +310,7 @@ func (s *Server) resize(m ClientResize) error {
 
 	if !s.IsAllowed(s.Context, s, stream) {
 		stream.Close()
+
 		return errors.New("client is not allowed to access resource")
 	}
 
@@ -323,6 +333,7 @@ func (s *Server) ReadMessage() (ClientMessage, error) {
 
 	message, err := DecodeClientMessage(data)
 	logger.Debug("read message", "message", message, "err", err)
+
 	return message, err
 }
 
@@ -337,6 +348,7 @@ func (s *Server) ProcessOutboundMessages() {
 		case <-s.Context.Done():
 			cleanClose := websocket.FormatCloseMessage(websocket.CloseNormalClosure, "Shell exited")
 			_ = s.Conn.WriteMessage(websocket.CloseMessage, cleanClose)
+
 			return
 		case event := <-s.Events:
 			s.processEvent(event)
@@ -353,6 +365,7 @@ func (s *Server) ProcessOutboundMessages() {
 					return
 				}
 				logger.Error("could not write to socket", "err", err)
+
 				continue
 			}
 		}
@@ -389,5 +402,6 @@ func LoggerFrom(ctx context.Context) *slog.Logger {
 	if l, ok := ctx.Value(loggerKey{}).(*slog.Logger); ok {
 		return l
 	}
+
 	return slog.Default()
 }

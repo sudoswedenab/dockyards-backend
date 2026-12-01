@@ -30,9 +30,9 @@ const (
 	// Deprecated: Superseded by RoleSuperUser constant. Will be removed in the next version.
 	OrganizationMemberRoleSuperUser OrganizationMemberRole = "SuperUser"
 	// Deprecated: Superseded by RoleUser constant. Will be removed in the next version.
-	OrganizationMemberRoleUser      OrganizationMemberRole = "User"
+	OrganizationMemberRoleUser OrganizationMemberRole = "User"
 	// Deprecated: Superseded by RoleReader constant. Will be removed in the next version.
-	OrganizationMemberRoleReader    OrganizationMemberRole = "Reader"
+	OrganizationMemberRoleReader OrganizationMemberRole = "Reader"
 )
 
 type OrganizationMemberReference struct {
@@ -42,7 +42,7 @@ type OrganizationMemberReference struct {
 	// Role is the legacy role assigned to the referenced member.
 	Role OrganizationMemberRole `json:"role"`
 	// UID is the user UID of the referenced member.
-	UID  types.UID              `json:"uid"`
+	UID types.UID `json:"uid"`
 }
 
 // OrganizationSpec defines the desired organization configuration.
@@ -55,33 +55,33 @@ type OrganizationSpec struct {
 	MemberRefs []OrganizationMemberReference `json:"memberRefs,omitempty"`
 
 	// ProjectRef references the project associated with this organization.
-	ProjectRef    *corev1.TypedObjectReference `json:"projectRef,omitempty"`
+	ProjectRef *corev1.TypedObjectReference `json:"projectRef,omitempty"`
 	// CredentialRef references credentials used for organization provisioning.
 	CredentialRef *corev1.TypedObjectReference `json:"credentialRef,omitempty"`
 
 	// SkipAutoAssign disables automatic assignment behavior for this organization.
-	SkipAutoAssign bool             `json:"skipAutoAssign,omitempty"`
+	SkipAutoAssign bool `json:"skipAutoAssign,omitempty"`
 	// Duration defines how long the organization remains active from creation time.
-	Duration       *metav1.Duration `json:"duration,omitempty"`
+	Duration *metav1.Duration `json:"duration,omitempty"`
 
 	// NamespaceRef references the Kubernetes namespace associated with this organization.
 	NamespaceRef *corev1.LocalObjectReference `json:"namespaceRef,omitempty"`
 	// ProviderID identifies the backing provider organization resource.
-	ProviderID   *string                      `json:"providerID,omitempty"`
+	ProviderID *string `json:"providerID,omitempty"`
 }
 
 // OrganizationStatus defines the observed state of an organization.
 type OrganizationStatus struct {
 	// Conditions represents the latest available observations of organization state.
-	Conditions          []metav1.Condition `json:"conditions,omitempty"`
+	Conditions []metav1.Condition `json:"conditions,omitempty"`
 	// ExpirationTimestamp is when the organization is expected to expire.
-	ExpirationTimestamp *metav1.Time       `json:"expirationTimestamp,omitempty"`
+	ExpirationTimestamp *metav1.Time `json:"expirationTimestamp,omitempty"`
 
 	// Deprecated: use spec.namespaceRef
 	// NamespaceRef is the legacy namespace reference for this organization.
-	NamespaceRef   *corev1.LocalObjectReference `json:"namespaceRef,omitempty"`
+	NamespaceRef *corev1.LocalObjectReference `json:"namespaceRef,omitempty"`
 	// ResourceQuotas reports currently observed organization resource quotas.
-	ResourceQuotas corev1.ResourceList          `json:"resourceQuotas,omitempty"`
+	ResourceQuotas corev1.ResourceList `json:"resourceQuotas,omitempty"`
 }
 
 // +kubebuilder:object:root=true
@@ -99,7 +99,7 @@ type Organization struct {
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
 	// Spec defines the desired organization configuration.
-	Spec   OrganizationSpec   `json:"spec"`
+	Spec OrganizationSpec `json:"spec"`
 	// Status represents the observed organization state.
 	Status OrganizationStatus `json:"status,omitempty"`
 }

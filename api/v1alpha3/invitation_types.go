@@ -26,11 +26,11 @@ const (
 // InvitationSpec defines the desired invitation details.
 type InvitationSpec struct {
 	// Duration defines how long the invitation remains valid from creation time.
-	Duration  *metav1.Duration             `json:"duration,omitempty"`
+	Duration *metav1.Duration `json:"duration,omitempty"`
 	// Email is the recipient email address for the invitation.
-	Email     string                       `json:"email"`
+	Email string `json:"email"`
 	// Role is the organization role granted when the invitation is accepted.
-	Role      Role                         `json:"role"`
+	Role Role `json:"role"`
 	// SenderRef references the user or service that created the invitation.
 	SenderRef *corev1.TypedObjectReference `json:"senderRef,omitempty"`
 }
@@ -53,7 +53,7 @@ type Invitation struct {
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
 	// Spec defines the desired invitation details.
-	Spec   InvitationSpec   `json:"spec,omitempty"`
+	Spec InvitationSpec `json:"spec,omitempty"`
 	// Status represents the observed invitation state.
 	Status InvitationStatus `json:"status,omitempty"`
 }

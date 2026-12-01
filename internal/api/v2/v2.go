@@ -42,8 +42,8 @@ type API struct {
 	client.Client
 	*http.ServeMux
 
-	upgrader websocket.Upgrader
-	cache cache.Cache
+	upgrader  websocket.Upgrader
+	cache     cache.Cache
 	accessKey crypto.PublicKey
 }
 
@@ -58,9 +58,9 @@ func NewAPI(mgr manager.Manager, accessKey crypto.PublicKey, config *dyconfig.Co
 		accessKey: accessKey,
 		upgrader: websocket.Upgrader{
 			EnableCompression: true,
-			ReadBufferSize:  bufferSize,
-			WriteBufferSize: bufferSize,
-			WriteBufferPool: &sync.Pool{},
+			ReadBufferSize:    bufferSize,
+			WriteBufferSize:   bufferSize,
+			WriteBufferPool:   &sync.Pool{},
 			CheckOrigin: func(r *http.Request) bool {
 				origin := r.Header.Get("Origin")
 				if origin == "" {
@@ -69,6 +69,7 @@ func NewAPI(mgr manager.Manager, accessKey crypto.PublicKey, config *dyconfig.Co
 				}
 
 				origins := config.GetStringSliceOrDefault(dyconfig.KeyAllowedOrigins, nil)
+
 				for _, o := range origins {
 					if origin == o {
 						return true

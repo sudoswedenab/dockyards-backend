@@ -21,7 +21,7 @@ import (
 	"math"
 )
 
-type JSONRPC struct {}
+type JSONRPC struct{}
 
 func (JSONRPC) MarshalJSON() ([]byte, error) {
 	return []byte("\"2.0\""), nil
@@ -53,12 +53,14 @@ func (s *Sequence) Next() ID {
 		s.sequence = 0
 	}
 	s.sequence++
+
 	return ID{kind: IDKindNumber, intValue: s.sequence}
 }
 
 type IDKind int
+
 const (
-	IDKindNone   IDKind = iota
+	IDKindNone IDKind = iota
 	IDKindNumber
 	IDKindString
 )
@@ -75,21 +77,27 @@ func (id *ID) IsZero() bool {
 
 func (id ID) MarshalJSON() ([]byte, error) {
 	switch id.kind {
-	case IDKindNone: return nil, nil
-	case IDKindNumber: return json.Marshal(id.intValue)
-	case IDKindString: return json.Marshal(id.stringValue)
+	case IDKindNone:
+		return nil, nil
+	case IDKindNumber:
+		return json.Marshal(id.intValue)
+	case IDKindString:
+		return json.Marshal(id.stringValue)
 	}
+
 	return nil, errors.New("id was nether int nor string")
 }
 
 func (id *ID) UnmarshalJSON(data []byte) error {
 	if json.Unmarshal(data, &id.intValue) == nil {
 		id.kind = IDKindNumber
+
 		return nil
 	}
 
 	if json.Unmarshal(data, &id.stringValue) == nil {
 		id.kind = IDKindString
+
 		return nil
 	}
 
@@ -98,9 +106,12 @@ func (id *ID) UnmarshalJSON(data []byte) error {
 
 func (id *ID) String() string {
 	switch id.kind {
-	case IDKindNumber: return fmt.Sprint(id.intValue)
-	case IDKindString: return id.stringValue
+	case IDKindNumber:
+		return fmt.Sprint(id.intValue)
+	case IDKindString:
+		return id.stringValue
 	}
+
 	return ""
 }
 
@@ -114,40 +125,42 @@ func (e *Error) IsZero() bool {
 	return e.Code == 0
 }
 
-var ErrParse          = Error{-32700, "Invalid JSON was received by the server", nil}
+var ErrParse = Error{-32700, "Invalid JSON was received by the server", nil}
 var ErrInvalidRequest = Error{-32600, "The JSON sent is not a valid Request object.", nil}
 var ErrMethodNotFound = Error{-32601, "The method does not exist / is not available.", nil}
-var ErrInvalidParams  = Error{-32602, "Invalid method parameter(s).", nil}
-var ErrInternal       = Error{-32603, "Internal JSON-RPC error.", nil}
+var ErrInvalidParams = Error{-32602, "Invalid method parameter(s).", nil}
+var ErrInternal = Error{-32603, "Internal JSON-RPC error.", nil}
 
-var ErrUnauthorized   = ErrorImplementationDefined(-32001, "Unauthorized")
+var ErrUnauthorized = ErrorImplementationDefined(-32001, "Unauthorized")
 
 // Code must be between -32099 <= code <= -32000
 func ErrorImplementationDefined(code int, message string) Error {
 	if code >= -32000 || code <= -32099 {
 		code = ErrInternal.Code
 	}
+
 	return Error{code, message, nil}
 }
 
 type Message struct {
-	JSONRPC JSONRPC         `json:"jsonrpc"` // MUST be exactly "2.0".
-	ID      ID              `json:"id,omitzero"`
+	JSONRPC JSONRPC `json:"jsonrpc"` // MUST be exactly "2.0".
+	ID      ID      `json:"id,omitzero"`
 
-	Method  string          `json:"method,omitempty"`
-	Params  json.RawMessage `json:"params,omitzero"`
+	Method string          `json:"method,omitempty"`
+	Params json.RawMessage `json:"params,omitzero"`
 
-	Error   Error           `json:"error,omitzero"`
-	Result  json.RawMessage `json:"result,omitzero"`
+	Error  Error           `json:"error,omitzero"`
+	Result json.RawMessage `json:"result,omitzero"`
 }
 
 type MessageKind int
+
 const (
 	MessageKindNotification MessageKind = 0b00
 	MessageKindRequest      MessageKind = 0b01
 
-	MessageKindError        MessageKind = 0b10
-	MessageKindResult       MessageKind = 0b11
+	MessageKindError  MessageKind = 0b10
+	MessageKindResult MessageKind = 0b11
 )
 
 func (m MessageKind) IsRequestLike() bool {
@@ -163,11 +176,13 @@ func (m *Message) Kind() MessageKind {
 		if m.ID.IsZero() {
 			return MessageKindNotification
 		}
+
 		return MessageKindRequest
 	}
 	if !m.Error.IsZero() {
 		return MessageKindError
 	}
+
 	return MessageKindResult
 }
 
@@ -183,7 +198,7 @@ func NewRequestWithBody(method string, id ID, params any) (Message, error) {
 func NewRequest(method string, id ID) Message {
 	return Message{
 		Method: method,
-		ID: id,
+		ID:     id,
 	}
 }
 
@@ -191,6 +206,7 @@ func NewNotificationWithBody(method string, params any) (Message, error) {
 	req := NewNotification(method)
 	var err error
 	req.Params, err = json.Marshal(params)
+
 	return req, err
 }
 
@@ -206,7 +222,7 @@ func NewResult(id ID) Message {
 
 func NewResultWithMessage(id ID, result json.RawMessage) Message {
 	return Message{
-		ID: id,
+		ID:     id,
 		Result: result,
 	}
 }
@@ -216,12 +232,13 @@ func NewResultWithBody(id ID, result any) (Message, error) {
 	if err != nil {
 		return Message{}, err
 	}
+
 	return NewResultWithMessage(id, body), nil
 }
 
 func NewError(id ID, err Error) Message {
 	return Message{
-		ID: id,
+		ID:    id,
 		Error: err,
 	}
 }

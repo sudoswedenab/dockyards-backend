@@ -43,6 +43,7 @@ func GetOwnerOrganization(ctx context.Context, c client.Client, o client.Object)
 	if err != nil {
 		return owner, err
 	}
+
 	return owner, nil
 }
 
@@ -54,6 +55,7 @@ func GetOwnerCluster(ctx context.Context, c client.Client, o client.Object) (doc
 	if err != nil {
 		return owner, err
 	}
+
 	return owner, nil
 }
 
@@ -65,6 +67,7 @@ func GetOwnerNodePool(ctx context.Context, c client.Client, o client.Object) (do
 	if err != nil {
 		return owner, err
 	}
+
 	return owner, nil
 }
 
@@ -76,6 +79,7 @@ func GetOwnerDeployment(ctx context.Context, c client.Client, o client.Object) (
 	if err != nil {
 		return owner, err
 	}
+
 	return owner, nil
 }
 
@@ -87,6 +91,7 @@ func GetOwnerHelmDeployment(ctx context.Context, c client.Client, o client.Objec
 	if err != nil {
 		return owner, err
 	}
+
 	return owner, nil
 }
 
@@ -98,6 +103,7 @@ func GetOwnerKustomizeDeployment(ctx context.Context, c client.Client, o client.
 	if err != nil {
 		return owner, err
 	}
+
 	return owner, nil
 }
 
@@ -109,6 +115,7 @@ func GetOwnerContainerImageDeployment(ctx context.Context, c client.Client, o cl
 	if err != nil {
 		return owner, err
 	}
+
 	return owner, nil
 }
 
@@ -120,6 +127,7 @@ func GetOwnerWorkload(ctx context.Context, c client.Client, o client.Object) (do
 	if err != nil {
 		return owner, err
 	}
+
 	return owner, nil
 }
 
