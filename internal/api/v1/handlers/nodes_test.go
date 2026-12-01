@@ -32,7 +32,6 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/utils/ptr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
@@ -143,11 +142,11 @@ func TestClusterNodes_List(t *testing.T) {
 			CreatedAt: updated.CreationTimestamp.Time,
 			ID:        string(updated.UID),
 			Name:      updated.Name,
-			UpdatedAt: ptr.To(statusCondition.LastTransitionTime.Time.Truncate(time.Second)),
+			UpdatedAt: new(statusCondition.LastTransitionTime.Time.Truncate(time.Second)),
 		},
 		{
 			CreatedAt: deleted.CreationTimestamp.Time,
-			DeletedAt: ptr.To(deleted.DeletionTimestamp.Time),
+			DeletedAt: new(deleted.DeletionTimestamp.Time),
 			ID:        string(deleted.UID),
 			Name:      deleted.Name,
 		},
@@ -247,7 +246,7 @@ func TestClusterNodes_Get(t *testing.T) {
 				Namespace:    cluster.Namespace,
 			},
 			Spec: dockyardsv1.NodeSpec{
-				ProviderID: ptr.To("dockyards://testing"),
+				ProviderID: new("dockyards://testing"),
 			},
 		}
 
@@ -382,7 +381,7 @@ func TestClusterNodes_Get(t *testing.T) {
 				OsImage:                 &node.Status.SystemInfo.OSImage,
 				SystemUUID:              &node.Status.SystemInfo.SystemUUID,
 			},
-			UpdatedAt: ptr.To(readyCondition.LastTransitionTime.Time.Truncate(time.Second)),
+			UpdatedAt: new(readyCondition.LastTransitionTime.Time.Truncate(time.Second)),
 		}
 
 		if !cmp.Equal(actual, expected) {

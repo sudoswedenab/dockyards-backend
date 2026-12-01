@@ -25,7 +25,6 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes/scheme"
-	"k8s.io/utils/ptr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 )
@@ -571,7 +570,7 @@ func TestSetWorkloadReference(t *testing.T) {
 				TypedObjectReference: corev1.TypedObjectReference{
 					Kind:      "Test",
 					Name:      "test",
-					Namespace: ptr.To("testing"),
+					Namespace: new("testing"),
 				},
 			},
 			expected: []dockyardsv1.WorkloadReference{
@@ -585,7 +584,7 @@ func TestSetWorkloadReference(t *testing.T) {
 					TypedObjectReference: corev1.TypedObjectReference{
 						Kind:      "Test",
 						Name:      "test",
-						Namespace: ptr.To("testing"),
+						Namespace: new("testing"),
 					},
 				},
 			},

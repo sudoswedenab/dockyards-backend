@@ -34,7 +34,6 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
-	"k8s.io/utils/ptr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
@@ -230,7 +229,7 @@ func TestOrganizationInvitations_Create(t *testing.T) {
 		options := apitypes.InvitationOptions{
 			Email:    "other@dockyards.dev",
 			Role:     string(dockyardsv1.RoleReader),
-			Duration: ptr.To("8h"),
+			Duration: new("8h"),
 		}
 
 		b, err := json.Marshal(&options)
@@ -532,7 +531,7 @@ func TestOrganizationInvitations_List(t *testing.T) {
 		}
 
 		if invitation.Spec.Duration != nil {
-			expected[i].Duration = ptr.To(invitation.Spec.Duration.String())
+			expected[i].Duration = new(invitation.Spec.Duration.String())
 			expected[i].ExpiresAt = &invitation.GetExpiration().Time
 		}
 	}

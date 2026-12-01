@@ -714,7 +714,7 @@ func TestClusterNodePools_Update(t *testing.T) {
 		}
 
 		update := types.NodePoolOptions{
-			CPUCount: ptr.To(3),
+			CPUCount: new(3),
 		}
 
 		u := url.URL{
@@ -792,7 +792,7 @@ func TestClusterNodePools_Update(t *testing.T) {
 		}
 
 		update := types.NodePoolOptions{
-			CPUCount: ptr.To(3),
+			CPUCount: new(3),
 		}
 
 		u := url.URL{
@@ -870,7 +870,7 @@ func TestClusterNodePools_Update(t *testing.T) {
 		}
 
 		update := types.NodePoolOptions{
-			CPUCount: ptr.To(3),
+			CPUCount: new(3),
 		}
 
 		u := url.URL{
@@ -911,7 +911,7 @@ func TestClusterNodePools_Update(t *testing.T) {
 				},
 			},
 			Spec: dockyardsv1.NodePoolSpec{
-				Replicas: ptr.To(int32(1)),
+				Replicas: new(int32(1)),
 				Resources: corev1.ResourceList{
 					corev1.ResourceCPU: resource.MustParse("2"),
 				},
@@ -929,7 +929,7 @@ func TestClusterNodePools_Update(t *testing.T) {
 		}
 
 		update := types.NodePoolOptions{
-			Quantity: ptr.To(2),
+			Quantity: new(2),
 		}
 
 		u := url.URL{
@@ -964,7 +964,7 @@ func TestClusterNodePools_Update(t *testing.T) {
 			ObjectMeta: actual.ObjectMeta,
 			Status:     actual.Status,
 			Spec: dockyardsv1.NodePoolSpec{
-				Replicas: ptr.To(int32(2)),
+				Replicas: new(int32(2)),
 				Resources: corev1.ResourceList{
 					corev1.ResourceCPU: resource.MustParse("2"),
 				},
@@ -1086,7 +1086,7 @@ func TestClusterNodePools_Update(t *testing.T) {
 		}
 
 		nodeClassRef := types.NodeClassReferenceOptions{
-			APIGroup:  ptr.To("dockyards.io"),
+			APIGroup:  new("dockyards.io"),
 			Kind:      "NodeClass",
 			Name:      "custom-node-class",
 			Namespace: cluster.Namespace,
@@ -1125,10 +1125,10 @@ func TestClusterNodePools_Update(t *testing.T) {
 		}
 
 		expectedNodeClassRef := &corev1.TypedObjectReference{
-			APIGroup:  ptr.To("dockyards.io"),
+			APIGroup:  new("dockyards.io"),
 			Kind:      "NodeClass",
 			Name:      "custom-node-class",
-			Namespace: ptr.To(cluster.Namespace),
+			Namespace: new(cluster.Namespace),
 		}
 
 		if !cmp.Equal(actual.Spec.NodeClassRef, expectedNodeClassRef) {
@@ -1170,7 +1170,7 @@ func TestClusterNodePools_Update(t *testing.T) {
 		}
 
 		update := types.NodePoolOptions{
-			StorageResources: ptr.To([]types.StorageResource{
+			StorageResources: new([]types.StorageResource{
 				{
 					Name:     "foo",
 					Quantity: "1",
@@ -1258,7 +1258,7 @@ func TestClusterNodePools_Update(t *testing.T) {
 		}
 
 		update := types.NodePoolOptions{
-			Name: ptr.To("hello"),
+			Name: new("hello"),
 		}
 
 		u := url.URL{
@@ -1286,7 +1286,7 @@ func TestClusterNodePools_Update(t *testing.T) {
 
 	t.Run("test non-existing node pool", func(t *testing.T) {
 		update := types.NodePoolOptions{
-			Quantity: ptr.To(3),
+			Quantity: new(3),
 		}
 
 		u := url.URL{
@@ -1339,11 +1339,11 @@ func TestClusterNodePools_Update(t *testing.T) {
 		}
 
 		update := types.NodePoolOptions{
-			StorageResources: ptr.To([]types.StorageResource{
+			StorageResources: new([]types.StorageResource{
 				{
 					Name:     "foo",
 					Quantity: "100Gi",
-					Type:     ptr.To("this-type-does-not-exist"),
+					Type:     new("this-type-does-not-exist"),
 				},
 			}),
 		}
@@ -1398,7 +1398,7 @@ func TestClusterNodePools_Update(t *testing.T) {
 		}
 
 		update := types.NodePoolOptions{
-			StorageResources: ptr.To([]types.StorageResource{
+			StorageResources: new([]types.StorageResource{
 				{
 					Name:     "foo",
 					Quantity: "invalid-quantity",
@@ -1457,7 +1457,7 @@ func TestClusterNodePools_Update(t *testing.T) {
 		}
 
 		update := types.NodePoolOptions{
-			DiskSize: ptr.To("foobar"),
+			DiskSize: new("foobar"),
 		}
 
 		u := url.URL{
@@ -1510,7 +1510,7 @@ func TestClusterNodePools_Update(t *testing.T) {
 		}
 
 		update := types.NodePoolOptions{
-			RAMSize: ptr.To("foobar"),
+			RAMSize: new("foobar"),
 		}
 
 		u := url.URL{
@@ -1563,7 +1563,7 @@ func TestClusterNodePools_Update(t *testing.T) {
 		}
 
 		update := types.NodePoolOptions{
-			StorageResources: ptr.To([]types.StorageResource{
+			StorageResources: new([]types.StorageResource{
 				{
 					Name:     "",
 					Quantity: "100Gi",
@@ -1622,7 +1622,7 @@ func TestClusterNodePools_Update(t *testing.T) {
 		}
 
 		update := types.NodePoolOptions{
-			StorageResources: ptr.To([]types.StorageResource{
+			StorageResources: new([]types.StorageResource{
 				{
 					Name:     "<script>giveMeYourCookies()</script>",
 					Quantity: "100Gi",
@@ -1681,7 +1681,7 @@ func TestClusterNodePools_Update(t *testing.T) {
 		}
 
 		update := types.NodePoolOptions{
-			CPUCount: ptr.To(-1),
+			CPUCount: new(-1),
 		}
 
 		u := url.URL{
@@ -1736,7 +1736,7 @@ func TestClusterNodePools_Create(t *testing.T) {
 					Kind:               dockyardsv1.OrganizationKind,
 					Name:               organization.Name,
 					UID:                organization.UID,
-					BlockOwnerDeletion: ptr.To(true),
+					BlockOwnerDeletion: new(true),
 				},
 			},
 		},
@@ -1749,8 +1749,8 @@ func TestClusterNodePools_Create(t *testing.T) {
 
 	t.Run("test as super user", func(t *testing.T) {
 		nodePoolOptions := types.NodePoolOptions{
-			Name:     ptr.To("test-super-user"),
-			Quantity: ptr.To(0),
+			Name:     new("test-super-user"),
+			Quantity: new(0),
 		}
 
 		u := url.URL{
@@ -1805,7 +1805,7 @@ func TestClusterNodePools_Create(t *testing.T) {
 			CreatedAt: nodePool.CreationTimestamp.Time,
 			ID:        string(nodePool.UID),
 			Name:      nodePool.Name,
-			Quantity:  ptr.To(0),
+			Quantity:  new(0),
 		}
 
 		if !cmp.Equal(actual, expected) {
@@ -1815,8 +1815,8 @@ func TestClusterNodePools_Create(t *testing.T) {
 
 	t.Run("test as user", func(t *testing.T) {
 		nodePoolOptions := types.NodePoolOptions{
-			Name:     ptr.To("test-user"),
-			Quantity: ptr.To(0),
+			Name:     new("test-user"),
+			Quantity: new(0),
 		}
 
 		u := url.URL{
@@ -1871,7 +1871,7 @@ func TestClusterNodePools_Create(t *testing.T) {
 			CreatedAt: nodePool.CreationTimestamp.Time,
 			ID:        string(nodePool.UID),
 			Name:      nodePool.Name,
-			Quantity:  ptr.To(0),
+			Quantity:  new(0),
 		}
 
 		if !cmp.Equal(actual, expected) {
@@ -1881,8 +1881,8 @@ func TestClusterNodePools_Create(t *testing.T) {
 
 	t.Run("test as reader", func(t *testing.T) {
 		nodePoolOptions := types.NodePoolOptions{
-			Name:     ptr.To("test-super-user"),
-			Quantity: ptr.To(0),
+			Name:     new("test-super-user"),
+			Quantity: new(0),
 		}
 
 		u := url.URL{
@@ -1912,19 +1912,19 @@ func TestClusterNodePools_Create(t *testing.T) {
 		nodeAnnotations := map[string]string{"example.com/annotation": "enabled"}
 		nodeTaints := map[string]string{"example.com/taint": "NoSchedule"}
 		nodeClassRef := types.NodeClassReferenceOptions{
-			APIGroup:  ptr.To("dockyards.io"),
+			APIGroup:  new("dockyards.io"),
 			Kind:      "NodeClass",
 			Name:      "complex-node-class",
 			Namespace: cluster.Namespace,
 		}
 		requestBody := types.NodePoolOptions{
 			Name:                       &nodePoolName,
-			Quantity:                   ptr.To(3),
-			LoadBalancer:               ptr.To(true),
-			ControlPlaneComponentsOnly: ptr.To(true),
-			RAMSize:                    ptr.To("1234M"),
-			CPUCount:                   ptr.To(12),
-			DiskSize:                   ptr.To("123Gi"),
+			Quantity:                   new(3),
+			LoadBalancer:               new(true),
+			ControlPlaneComponentsOnly: new(true),
+			RAMSize:                    new("1234M"),
+			CPUCount:                   new(12),
+			DiskSize:                   new("123Gi"),
 			NodeAnnotations:            &nodeAnnotations,
 			NodeClassRef:               &nodeClassRef,
 			NodeTaints:                 &nodeTaints,
@@ -1985,16 +1985,16 @@ func TestClusterNodePools_Create(t *testing.T) {
 
 		expected := types.NodePool{
 			CreatedAt:                  nodePool.CreationTimestamp.Time,
-			ControlPlaneComponentsOnly: ptr.To(true),
-			CPUCount:                   ptr.To(12),
-			DiskSize:                   ptr.To("123Gi"),
+			ControlPlaneComponentsOnly: new(true),
+			CPUCount:                   new(12),
+			DiskSize:                   new("123Gi"),
 			ID:                         string(nodePool.UID),
-			LoadBalancer:               ptr.To(true),
+			LoadBalancer:               new(true),
 			Name:                       nodePool.Name,
 			NodeAnnotations:            &nodeAnnotations,
 			NodeTaints:                 &nodeTaints,
-			Quantity:                   ptr.To(3),
-			RAMSize:                    ptr.To("1234M"),
+			Quantity:                   new(3),
+			RAMSize:                    new("1234M"),
 		}
 
 		if !cmp.Equal(actual, expected) {
@@ -2002,10 +2002,10 @@ func TestClusterNodePools_Create(t *testing.T) {
 		}
 
 		expectedNodeClassRef := &corev1.TypedObjectReference{
-			APIGroup:  ptr.To("dockyards.io"),
+			APIGroup:  new("dockyards.io"),
 			Kind:      "NodeClass",
 			Name:      "complex-node-class",
-			Namespace: ptr.To(cluster.Namespace),
+			Namespace: new(cluster.Namespace),
 		}
 
 		if !cmp.Equal(nodePool.Spec.NodeClassRef, expectedNodeClassRef) {
@@ -2015,8 +2015,8 @@ func TestClusterNodePools_Create(t *testing.T) {
 
 	t.Run("test storege resource without type", func(t *testing.T) {
 		nodePoolOptions := types.NodePoolOptions{
-			Name:     ptr.To("storage-resources"),
-			Quantity: ptr.To(3),
+			Name:     new("storage-resources"),
+			Quantity: new(3),
 			StorageResources: &[]types.StorageResource{
 				{
 					Name:     "test",
@@ -2077,7 +2077,7 @@ func TestClusterNodePools_Create(t *testing.T) {
 			CreatedAt: nodePool.CreationTimestamp.Time,
 			ID:        string(nodePool.UID),
 			Name:      nodePool.Name,
-			Quantity:  ptr.To(3),
+			Quantity:  new(3),
 			StorageResources: &[]types.StorageResource{
 				{
 					Name:     "test",
@@ -2093,8 +2093,8 @@ func TestClusterNodePools_Create(t *testing.T) {
 
 	t.Run("test invalid name", func(t *testing.T) {
 		nodePoolOptions := types.NodePoolOptions{
-			Name:     ptr.To("InvalidName"),
-			Quantity: ptr.To(0),
+			Name:     new("InvalidName"),
+			Quantity: new(0),
 		}
 
 		u := url.URL{
@@ -2146,8 +2146,8 @@ func TestClusterNodePools_Create(t *testing.T) {
 		}
 
 		nodePoolOptions := types.NodePoolOptions{
-			Name:     ptr.To("test-conflict"),
-			Quantity: ptr.To(0),
+			Name:     new("test-conflict"),
+			Quantity: new(0),
 		}
 
 		u := url.URL{
@@ -2236,8 +2236,8 @@ func TestClusterNodePools_Create(t *testing.T) {
 		}
 
 		nodePoolOptions := types.NodePoolOptions{
-			Name:     ptr.To("test"),
-			Quantity: ptr.To(0),
+			Name:     new("test"),
+			Quantity: new(0),
 		}
 
 		u := url.URL{
@@ -2264,9 +2264,9 @@ func TestClusterNodePools_Create(t *testing.T) {
 
 	t.Run("test high quantity worker node pool", func(t *testing.T) {
 		nodePoolOptions := types.NodePoolOptions{
-			Name:         ptr.To("test"),
-			ControlPlane: ptr.To(false),
-			Quantity:     ptr.To(50),
+			Name:         new("test"),
+			ControlPlane: new(false),
+			Quantity:     new(50),
 		}
 
 		u := url.URL{
@@ -2293,9 +2293,9 @@ func TestClusterNodePools_Create(t *testing.T) {
 
 	t.Run("test high quantity controlplane node pool", func(t *testing.T) {
 		nodePoolOptions := types.NodePoolOptions{
-			Name:         ptr.To("controlplane"),
-			ControlPlane: ptr.To(true),
-			Quantity:     ptr.To(50),
+			Name:         new("controlplane"),
+			ControlPlane: new(true),
+			Quantity:     new(50),
 		}
 
 		u := url.URL{

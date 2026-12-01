@@ -36,7 +36,6 @@ import (
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/wait"
-	"k8s.io/utils/ptr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
@@ -70,7 +69,7 @@ func TestClusterWorkloads_Create(t *testing.T) {
 					Kind:               dockyardsv1.OrganizationKind,
 					Name:               organization.Name,
 					UID:                organization.UID,
-					BlockOwnerDeletion: ptr.To(true),
+					BlockOwnerDeletion: new(true),
 				},
 			},
 		},
@@ -83,9 +82,9 @@ func TestClusterWorkloads_Create(t *testing.T) {
 
 	t.Run("test as super user", func(t *testing.T) {
 		request := types.WorkloadOptions{
-			Name:                 ptr.To("test-super-user"),
-			WorkloadTemplateName: ptr.To("test"),
-			Namespace:            ptr.To("testing"),
+			Name:                 new("test-super-user"),
+			WorkloadTemplateName: new("test"),
+			Namespace:            new("testing"),
 		}
 
 		b, err := json.Marshal(request)
@@ -167,9 +166,9 @@ func TestClusterWorkloads_Create(t *testing.T) {
 
 	t.Run("test as user", func(t *testing.T) {
 		request := types.WorkloadOptions{
-			Name:                 ptr.To("test-user"),
-			WorkloadTemplateName: ptr.To("test"),
-			Namespace:            ptr.To("testing"),
+			Name:                 new("test-user"),
+			WorkloadTemplateName: new("test"),
+			Namespace:            new("testing"),
 		}
 
 		b, err := json.Marshal(request)
@@ -251,9 +250,9 @@ func TestClusterWorkloads_Create(t *testing.T) {
 
 	t.Run("test as reader", func(t *testing.T) {
 		request := types.WorkloadOptions{
-			Name:                 ptr.To("test-user"),
-			WorkloadTemplateName: ptr.To("test"),
-			Namespace:            ptr.To("testing"),
+			Name:                 new("test-user"),
+			WorkloadTemplateName: new("test"),
+			Namespace:            new("testing"),
 		}
 
 		b, err := json.Marshal(request)
@@ -280,8 +279,8 @@ func TestClusterWorkloads_Create(t *testing.T) {
 
 	t.Run("test no workload template name", func(t *testing.T) {
 		request := types.WorkloadOptions{
-			Name:      ptr.To("test-super-user"),
-			Namespace: ptr.To("testing"),
+			Name:      new("test-super-user"),
+			Namespace: new("testing"),
 		}
 
 		b, err := json.Marshal(request)
@@ -316,9 +315,9 @@ func TestClusterWorkloads_Create(t *testing.T) {
 		}
 
 		request := types.WorkloadOptions{
-			Name:                 ptr.To("test-input"),
-			WorkloadTemplateName: ptr.To("test"),
-			Namespace:            ptr.To("testing"),
+			Name:                 new("test-input"),
+			WorkloadTemplateName: new("test"),
+			Namespace:            new("testing"),
 			Input:                &input,
 		}
 
@@ -409,7 +408,7 @@ func TestClusterWorkloads_Create(t *testing.T) {
 
 		request := types.WorkloadOptions{
 			Name:                 &name,
-			WorkloadTemplateName: ptr.To("test"),
+			WorkloadTemplateName: new("test"),
 		}
 
 		b, err := json.Marshal(request)
@@ -509,9 +508,9 @@ func TestClusterWorkloads_Create(t *testing.T) {
 		}
 
 		request := types.WorkloadOptions{
-			Name:                 ptr.To("test-already-exists"),
-			WorkloadTemplateName: ptr.To("test"),
-			Namespace:            ptr.To("testing"),
+			Name:                 new("test-already-exists"),
+			WorkloadTemplateName: new("test"),
+			Namespace:            new("testing"),
 		}
 
 		b, err := json.Marshal(request)
@@ -568,7 +567,7 @@ func TestClusterWorkloads_Delete(t *testing.T) {
 					Kind:               dockyardsv1.OrganizationKind,
 					Name:               organization.Name,
 					UID:                organization.UID,
-					BlockOwnerDeletion: ptr.To(true),
+					BlockOwnerDeletion: new(true),
 				},
 			},
 		},
@@ -751,7 +750,7 @@ func TestClusterWorkloads_Update(t *testing.T) {
 					Kind:               dockyardsv1.OrganizationKind,
 					Name:               organization.Name,
 					UID:                organization.UID,
-					BlockOwnerDeletion: ptr.To(true),
+					BlockOwnerDeletion: new(true),
 				},
 			},
 		},
@@ -793,9 +792,9 @@ func TestClusterWorkloads_Update(t *testing.T) {
 		}
 
 		request := types.WorkloadOptions{
-			Name:                 ptr.To(workloadName),
-			WorkloadTemplateName: ptr.To("test"),
-			Namespace:            ptr.To("update"),
+			Name:                 new(workloadName),
+			WorkloadTemplateName: new("test"),
+			Namespace:            new("update"),
 		}
 
 		b, err := json.Marshal(request)
@@ -879,9 +878,9 @@ func TestClusterWorkloads_Update(t *testing.T) {
 		}
 
 		request := types.WorkloadOptions{
-			Name:                 ptr.To(workloadName),
-			WorkloadTemplateName: ptr.To("test"),
-			Namespace:            ptr.To("update"),
+			Name:                 new(workloadName),
+			WorkloadTemplateName: new("test"),
+			Namespace:            new("update"),
 		}
 
 		b, err := json.Marshal(request)
@@ -965,9 +964,9 @@ func TestClusterWorkloads_Update(t *testing.T) {
 		}
 
 		request := types.WorkloadOptions{
-			Name:                 ptr.To(workloadName),
-			WorkloadTemplateName: ptr.To("test"),
-			Namespace:            ptr.To("update"),
+			Name:                 new(workloadName),
+			WorkloadTemplateName: new("test"),
+			Namespace:            new("update"),
 		}
 
 		b, err := json.Marshal(request)
@@ -1024,9 +1023,9 @@ func TestClusterWorkloads_Update(t *testing.T) {
 		}
 
 		request := types.WorkloadOptions{
-			Name:                 ptr.To(workloadName),
-			WorkloadTemplateName: ptr.To("test"),
-			Namespace:            ptr.To("testing"),
+			Name:                 new(workloadName),
+			WorkloadTemplateName: new("test"),
+			Namespace:            new("testing"),
 			Input: &map[string]any{
 				"replicas": 2,
 			},
@@ -1119,9 +1118,9 @@ func TestClusterWorkloads_Update(t *testing.T) {
 		}
 
 		request := types.WorkloadOptions{
-			Name:                 ptr.To(workloadName),
-			WorkloadTemplateName: ptr.To("test"),
-			Namespace:            ptr.To("testing"),
+			Name:                 new(workloadName),
+			WorkloadTemplateName: new("test"),
+			Namespace:            new("testing"),
 		}
 
 		b, err := json.Marshal(request)
@@ -1205,9 +1204,9 @@ func TestClusterWorkloads_Update(t *testing.T) {
 		}
 
 		request := types.WorkloadOptions{
-			Name:                 ptr.To(workloadName),
-			WorkloadTemplateName: ptr.To("update"),
-			Namespace:            ptr.To("testing"),
+			Name:                 new(workloadName),
+			WorkloadTemplateName: new("update"),
+			Namespace:            new("testing"),
 		}
 
 		b, err := json.Marshal(request)
@@ -1261,9 +1260,9 @@ func TestClusterWorkloads_Update(t *testing.T) {
 		}
 
 		request := types.WorkloadOptions{
-			Name:                 ptr.To(workloadName),
-			WorkloadTemplateName: ptr.To("test"),
-			Namespace:            ptr.To("update"),
+			Name:                 new(workloadName),
+			WorkloadTemplateName: new("test"),
+			Namespace:            new("update"),
 		}
 
 		b, err := json.Marshal(request)
@@ -1313,7 +1312,7 @@ func TestClusterWorkloads_Get(t *testing.T) {
 					Kind:               dockyardsv1.OrganizationKind,
 					Name:               organization.Name,
 					UID:                organization.UID,
-					BlockOwnerDeletion: ptr.To(true),
+					BlockOwnerDeletion: new(true),
 				},
 			},
 		},

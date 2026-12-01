@@ -150,7 +150,7 @@ func TestGlobalUser_Update(t *testing.T) {
 		userToken := MustSignToken(t, user.Name)
 
 		userOptions := types.UserOptions{
-			DisplayName: ptr.To("testing"),
+			DisplayName: new("testing"),
 		}
 
 		b, err := json.Marshal(&userOptions)
@@ -292,7 +292,7 @@ func TestGlobalUser_Update(t *testing.T) {
 		userToken := MustSignToken(t, user.Name)
 
 		userOptions := types.UserOptions{
-			DisplayName: ptr.To("update"),
+			DisplayName: new("update"),
 		}
 
 		b, err := json.Marshal(&userOptions)

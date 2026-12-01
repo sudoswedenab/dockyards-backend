@@ -29,7 +29,6 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/utils/ptr"
 )
 
 func TestGlobalClusterTemplates_List(t *testing.T) {
@@ -89,7 +88,7 @@ func TestGlobalClusterTemplates_List(t *testing.T) {
 						},
 						Spec: dockyardsv1.NodePoolSpec{
 							ControlPlane: true,
-							Replicas:     ptr.To(int32(3)),
+							Replicas:     new(int32(3)),
 							Resources: corev1.ResourceList{
 								corev1.ResourceCPU:     resource.MustParse("2"),
 								corev1.ResourceMemory:  resource.MustParse("3M"),
@@ -139,12 +138,12 @@ func TestGlobalClusterTemplates_List(t *testing.T) {
 				ClusterOptions: types.ClusterOptions{
 					NodePoolOptions: &[]types.NodePoolOptions{
 						{
-							ControlPlane: ptr.To(true),
-							CPUCount:     ptr.To(2),
-							DiskSize:     ptr.To("4Gi"),
-							Name:         ptr.To("node-pool"),
-							Quantity:     ptr.To(3),
-							RAMSize:      ptr.To("3M"),
+							ControlPlane: new(true),
+							CPUCount:     new(2),
+							DiskSize:     new("4Gi"),
+							Name:         new("node-pool"),
+							Quantity:     new(3),
+							RAMSize:      new("3M"),
 						},
 					},
 				},

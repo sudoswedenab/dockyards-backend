@@ -29,7 +29,6 @@ import (
 	"github.com/sudoswedenab/dockyards-backend/pkg/testing/testingutil"
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/utils/ptr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
@@ -155,7 +154,7 @@ func TestWhoami_Get(t *testing.T) {
 			ID:          string(otherUser.UID),
 			Name:        otherUser.Name,
 			ProviderID:  &otherUser.Spec.ProviderID,
-			UpdatedAt:   ptr.To(readyCondition.LastTransitionTime.Time.Truncate(time.Second)),
+			UpdatedAt:   new(readyCondition.LastTransitionTime.Time.Truncate(time.Second)),
 		}
 
 		if !cmp.Equal(actual, expected) {
