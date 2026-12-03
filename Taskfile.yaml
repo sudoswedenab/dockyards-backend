@@ -1,0 +1,39 @@
+version: '3'
+
+vars:
+  GREETING: Hello, World!
+
+tasks:
+  lint:
+    desc: Run linter for all modules
+    vars:
+      MODULES:
+        sh: find . -type d -name vendor -prune -o -type f -name go.mod -printf '%h\n'
+    cmds:
+      - for: {var: MODULES, split:"\n"}
+        task: lint-per-dir
+        vars: {CURRENT_DIR: "{{.ITEM}}"}
+    silent: false
+  lint-per-dir:
+    desc: Run linter for all submodules based on CURRENT_DIR
+    dir: "{{.CURRENT_DIR}}"
+    cmds:
+      - golangci-lint run ./... -c $(git rev-parse --show-toplevel)/.golangci.yaml
+    silent: true
+
+  test:
+    desc: Run tests for all modules
+    vars:
+      MODULES:
+        sh: find . -type d -name vendor -prune -o -type f -name go.mod -printf '%h\n'
+    cmds:
+      - for: {var: MODULES, split:"\n"}
+        task: test-per-dir
+        vars: {CURRENT_DIR: "{{.ITEM}}"}
+    silent: false
+  test-per-dir:
+    desc: Run tests for all submodules based on CURRENT_DIR
+    dir: "{{.CURRENT_DIR}}"
+    cmds:
+      - go test -v -p 1 -count=1 ./...
+    silent: true

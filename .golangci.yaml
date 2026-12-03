@@ -15,6 +15,7 @@
 version: "2"
 run:
   tests: false
+  relative-path-mode: gomod
 linters:
   enable:
     - goconst
