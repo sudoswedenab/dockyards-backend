@@ -84,12 +84,12 @@ func (r *VerificationRequest) SetConditions(conditions []metav1.Condition) {
 	r.Status.Conditions = conditions
 }
 
-func (i *VerificationRequest) GetExpiration() *metav1.Time {
-	if i.Spec.Duration == nil {
+func (r *VerificationRequest) GetExpiration() *metav1.Time {
+	if r.Spec.Duration == nil {
 		return nil
 	}
 
-	expiration := i.CreationTimestamp.Add(i.Spec.Duration.Duration)
+	expiration := r.CreationTimestamp.Add(r.Spec.Duration.Duration)
 
 	return &metav1.Time{Time: expiration}
 }
