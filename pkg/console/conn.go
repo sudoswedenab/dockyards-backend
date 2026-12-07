@@ -67,7 +67,8 @@ func (c *Conn) ReadMessage() (ServerMessage, error) {
 	if raw == nil {
 		return ServerMessage{}, errors.New("connection closed")
 	}
-	message, err := ParseServerMessage(raw)
+
+	message, err := DecodeServerMessage(raw)
 	if err != nil {
 		return ServerMessage{}, fmt.Errorf("could not parse message: %s", err)
 	}

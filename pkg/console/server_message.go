@@ -81,7 +81,12 @@ func ServerMessageInput(streamID uint16, data []byte) ServerMessage {
 	return message
 }
 
+// Deprecated: Use [DecodeServerMessage] instead.
 func ParseServerMessage(raw []byte) (ServerMessage, error) {
+    return DecodeServerMessage(raw)
+}
+
+func DecodeServerMessage(raw []byte) (ServerMessage, error) {
 	b := bytes.NewBuffer(raw)
 	var m ServerMessage
 	err := binary.Read(b, binary.LittleEndian, &m.Kind)
