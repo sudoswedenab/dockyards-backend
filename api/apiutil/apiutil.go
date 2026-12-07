@@ -286,9 +286,10 @@ func IgnoreIsInvalid(err error) error {
 	return err
 }
 
+//nolint:staticcheck // legacy workload references are still supported
 func FindWorkloadReference(references []dockyardsv1.WorkloadReference, reference dockyardsv1.WorkloadReference) *dockyardsv1.WorkloadReference {
 	for i, existing := range references {
-		if existing.TypedObjectReference.String() != reference.TypedObjectReference.String() {
+		if existing.String() != reference.String() {
 			continue
 		}
 
@@ -298,6 +299,7 @@ func FindWorkloadReference(references []dockyardsv1.WorkloadReference, reference
 	return nil
 }
 
+//nolint:staticcheck // legacy workload references are still supported
 func SetWorkloadReference(references *[]dockyardsv1.WorkloadReference, newReference dockyardsv1.WorkloadReference) bool {
 	existingReference := FindWorkloadReference(*references, newReference)
 	if existingReference == nil {

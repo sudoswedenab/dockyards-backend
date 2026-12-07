@@ -63,8 +63,8 @@ func byMemberReferences(obj client.Object) []string {
 		return nil
 	}
 
-	memberNames := make([]string, len(organization.Spec.MemberRefs))
-	for i, memberRef := range organization.Spec.MemberRefs {        
+	memberNames := make([]string, len(organization.Spec.MemberRefs)) //nolint:staticcheck
+	for i, memberRef := range organization.Spec.MemberRefs {         //nolint:staticcheck
 		memberNames[i] = memberRef.Name
 	}
 

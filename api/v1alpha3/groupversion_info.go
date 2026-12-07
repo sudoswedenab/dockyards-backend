@@ -24,7 +24,7 @@ import (
 var (
 	GroupVersion = schema.GroupVersion{Group: "dockyards.io", Version: "v1alpha3"}
 
-	SchemeBuilder = scheme.Builder{GroupVersion: GroupVersion}
+	SchemeBuilder = scheme.Builder{GroupVersion: GroupVersion} //nolint:staticcheck
 
 	AddToScheme = SchemeBuilder.AddToScheme
 )
