@@ -17,6 +17,7 @@ package console
 import (
 	"context"
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -32,17 +33,12 @@ type AccessTokenFunc func() []byte
 type Dialer struct{}
 
 func (*Dialer) DialContext(ctx context.Context, baseURL string, accessToken AccessTokenFunc) (*Conn, error) {
-	if accessToken == nil {
-		return nil, fmt.Errorf("websocket connection: access token is nil, should be func")
+	switch {
+	case strings.HasPrefix(baseURL, "https://"):
+		baseURL = "wss://" + baseURL[len("https://"):]
+	case strings.HasPrefix(baseURL, "http://"):
+		baseURL = "ws://" + baseURL[len("http://"):]
 	}
-
-	strippedURL, isHTTPS := strings.CutPrefix(baseURL, "https://")
-	strippedURL, _ = strings.CutPrefix(strippedURL, "http://")
-	protocol := "ws"
-	if isHTTPS {
-		protocol = "wss"
-	}
-	baseURL = fmt.Sprintf("%s://%s", protocol, strippedURL)
 
 	var err error
 	dialer := &websocket.Dialer{
@@ -51,6 +47,10 @@ func (*Dialer) DialContext(ctx context.Context, baseURL string, accessToken Acce
 		EnableCompression: true,
 		HandshakeTimeout:  45 * time.Second,
 		Proxy:             websocket.DefaultDialer.Proxy,
+	}
+
+	if accessToken == nil {
+		return nil, errors.New("access token is nil, should be func")
 	}
 
 	b64Token := base64.URLEncoding.EncodeToString(accessToken())
