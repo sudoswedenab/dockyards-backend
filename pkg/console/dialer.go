@@ -96,6 +96,16 @@ type Dialer struct{
 	// not need to be implemented by the caller.
 	WriteBufferPool *sync.Pool
 
+	// EncodeBufferPool is a pool of buffers for encoding messages before writing them.
+	// If this is not set, then a default one will be provided.
+	//
+	// Applications should use a single pool for each unique value of
+	// WriteBufferSize.
+	//
+	// The New() method of this pool will be overwritten by the implementation, so does
+	// not need to be implemented by the caller.
+	EncodeBufferPool *sync.Pool
+
 	// Jar specifies the cookie jar.
 	// If Jar is nil, cookies are not sent in requests and ignored
 	// in responses.
@@ -129,6 +139,27 @@ func (d *Dialer) DialContext(ctx context.Context, baseURL string, accessToken Ac
 		readBufferSize = goodDefaultBufferSize()
 	}
 
+	encodeBufferPool := d.EncodeBufferPool
+	if encodeBufferPool == nil {
+		encodeBufferPool = &sync.Pool{}
+	}
+
+    // We need to set this to nil for thread safety:
+    // We do not trust the user to specify the correct looking function here,
+    // namely one which returns the correctly sized bytes.Buffer.
+    // Because of this, we provide the implementation for the user instead.
+    // However, if we set the implementation here, it would need to bind an
+    // argument to the function, namely the size, because the signature of this
+    // function does not take any arguments. This means that the pointer value
+    // for this function could be different when calling this function twice.
+    // This is a race condition which could lead to a panic.
+    // Our solution to this is to set this to nil, which is also technically a
+    // race, but since each thread concurs that the value shall be nil, it is 
+    // effectively not a race. When this value is nil, it means that the pool
+    // will return nil on Get(), this is what we monitor to know when we need
+    // to construct a new bytes.Buffer.
+	encodeBufferPool.New = nil
+
 	writeBufferPool := d.WriteBufferPool
 	if writeBufferPool == nil {
 		writeBufferPool = &sync.Pool{}
@@ -157,10 +188,35 @@ func (d *Dialer) DialContext(ctx context.Context, baseURL string, accessToken Ac
 		return nil, err
 	}
 
-	return &Conn{conn}, err
+	return &Conn{
+		conn: conn,
+		encodeBufferPool: encodeBufferPool,
+		encodeBufferSize: writeBufferSize, // Encodes and writes will be just about the same size, so using the same variable for both.
+	}, nil
 }
 
 func goodDefaultBufferSize() int {
+    // Using OS page size here as buffer size, since when programs allocate
+    // memory, the interface used to the OS to do so always gives you at least
+    // one page and the memory is always aligned to the next page. This means
+    // that if we were to allocate, say, half a page, we would get the whole
+    // page, just that our program doesn't use the other half, this would be
+    // wasteful. If we allocate a byte more than the page size, we would get
+    // two pages from the OS. Which means that we would waste even more memory.
+    // It is worth mentioning that we _could_ use smaller power of two sizes as
+    // well, which would be okay, since the memory allocator used by the go runtime
+    // is very likely to have pools of memory sized by powers of two that it
+    // can just give. If the buffer size was 24 for instance, go would likely give
+    // us an allocation of size 32, just that we wouldn't be using all of it
+    // (which would again be wasteful). However, that is still not the preferred
+    // size since this would mean that there would be a bigger risk that go
+    // wouldn't be able to yield back memory to the kernel, since if another
+    // part of the program were to allocate something on the heap, it may
+    // allocate something in the middle of two buffer pools and when the buffer
+    // pools have been freed, we may still have that object around, which would
+    // mean that we cannot free that page of memory. When doing large allocations
+    // that are page aligned, the go runtime can yield back the whole page at once
+    // to the kernel once/if it decides we should not keep that buffer around.
 	size := os.Getpagesize()
 	if size > 0 {
 		return size

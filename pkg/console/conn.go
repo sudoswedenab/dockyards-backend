@@ -17,15 +17,17 @@ package console
 import (
 	"bytes"
 	"errors"
-	"fmt"
 	"io"
+	"sync"
 
 	"github.com/gorilla/websocket"
 )
 
 // Conn wraps websocket.Conn, so we can implement our own methods on top of it
 type Conn struct {
-	conn *websocket.Conn
+	conn             *websocket.Conn
+	encodeBufferPool *sync.Pool
+	encodeBufferSize int
 }
 
 // Conn returns the low-level websocket connection.
@@ -44,12 +46,10 @@ func (c *Conn) Close() {
 // WriteMessage encodes ClientMessage and sends it through the websocket connection.
 // The current supported message type is BinaryMessage.
 func (c *Conn) WriteMessage(message ClientMessage) error {
-	err := c.conn.WriteMessage(websocket.BinaryMessage, message.Encode(&bytes.Buffer{}))
-	if err != nil {
-		return errors.Join(errors.New("could not write message"), err)
-	}
+	buf := c.getBuffer()
+	defer c.putBuffer(buf)
 
-	return nil
+	return c.conn.WriteMessage(websocket.BinaryMessage, message.Encode(buf))
 }
 
 // ReadMessage reads messages from the websocket and parses them into something
@@ -75,4 +75,32 @@ func normalizeWebsocketError(err error) error {
 	}
 
 	return err
+}
+
+func (c *Conn) getBuffer() *bytes.Buffer {
+	buffer := c.encodeBufferPool.Get()
+	if buffer == nil {
+		return bytes.NewBuffer(make([]byte, 0, c.encodeBufferSize))
+	}
+
+	b := buffer.(*bytes.Buffer)
+	b.Reset()
+
+	return b
+}
+
+func (c *Conn) putBuffer(buf *bytes.Buffer) {
+	if buf == nil {
+		return
+	}
+
+	// Discard buffers that have grown to larger than the encode buffer size, since
+	// otherwise the application memory usage may linger at some large value forever
+	// just because of a short spike in memory usage on one or a couple messages.
+	if buf.Cap() > c.encodeBufferSize {
+		return
+	}
+
+	buf.Reset()
+	c.encodeBufferPool.Put(buf)
 }
