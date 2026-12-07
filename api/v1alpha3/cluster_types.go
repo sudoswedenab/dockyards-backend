@@ -153,11 +153,7 @@ type ClusterGatewayOptions struct {
 }
 
 func (o *ClusterGatewayOptions) IsZero() bool {
-	if !o.ParentRef.IsZero() {
-		return false
-	}
-
-	return true
+	return o.ParentRef.IsZero()
 }
 
 // Gateway parentRef settings used for this specific DockyardsCluster.
