@@ -87,6 +87,10 @@ func ParseServerMessage(raw []byte) (ServerMessage, error) {
 }
 
 func DecodeServerMessage(raw []byte) (ServerMessage, error) {
+	if len(raw) == 0 {
+		return ServerMessage{}, nil
+	}
+
 	b := bytes.NewBuffer(raw)
 	var m ServerMessage
 	err := binary.Read(b, binary.LittleEndian, &m.Kind)
