@@ -32,6 +32,8 @@ import (
 // its internal state in sync. You should not store the config values in
 // data structures, but rather do lookups via GetValueForKey(), this lookup
 // is very cheap.
+//
+//nolint:revive // renaming would be a breaking change to the public API
 type ConfigManager struct {
 	client              client.Client
 	backingConfigMapKey client.ObjectKey
@@ -41,6 +43,7 @@ type ConfigManager struct {
 
 var _ reconcile.Reconciler = &ConfigManager{}
 
+//nolint:revive // renaming would be a breaking change to the public API
 type ConfigManagerOption func(*ConfigManager)
 
 func WithLogger(logger *slog.Logger) ConfigManagerOption {
