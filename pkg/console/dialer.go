@@ -17,6 +17,7 @@ package console
 import (
 	"context"
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -27,15 +28,11 @@ import (
 
 const bufferSize = 10240
 
-type AccessTokenFunc func() []byte
+type AccessTokenFunc func() ([]byte, error)
 
 type Dialer struct{}
 
 func (*Dialer) DialContext(ctx context.Context, baseURL string, accessToken AccessTokenFunc) (*Conn, error) {
-	if accessToken == nil {
-		return nil, fmt.Errorf("websocket connection: access token is nil, should be func")
-	}
-
 	strippedURL, isHTTPS := strings.CutPrefix(baseURL, "https://")
 	strippedURL, _ = strings.CutPrefix(strippedURL, "http://")
 	protocol := "ws"
@@ -53,7 +50,16 @@ func (*Dialer) DialContext(ctx context.Context, baseURL string, accessToken Acce
 		Proxy:             websocket.DefaultDialer.Proxy,
 	}
 
-	b64Token := base64.URLEncoding.EncodeToString(accessToken())
+	if accessToken == nil {
+		return nil, errors.New("websocket connection: access token is nil, should be func")
+	}
+
+	token, err := accessToken()
+	if err != nil {
+		return nil, err
+	}
+
+	b64Token := base64.URLEncoding.EncodeToString(token)
 	dialer.Subprotocols = []string{
 		"base64url.bearer.authorization.k8s.io." + b64Token,
 		"multiplexed.console.dockyards.io",

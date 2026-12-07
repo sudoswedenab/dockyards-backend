@@ -62,8 +62,8 @@ func TestWebsocketSendReceive(t *testing.T) {
 	s := httptest.NewServer(http.HandlerFunc(echo(t)))
 	defer s.Close()
 
-	c, err := (&console.Dialer{}).DialContext(ctx, s.URL, func() []byte {
-		return []byte("access-token")
+	c, err := (&console.Dialer{}).DialContext(ctx, s.URL, func() ([]byte, error) {
+		return []byte("access-token"), nil
 	})
 	require.NoError(t, err)
 	defer c.Close()
