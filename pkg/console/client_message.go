@@ -23,6 +23,7 @@ import (
 type ClientMessageKind uint8
 
 const (
+	ClientMessageKindZero       ClientMessageKind = 0
 	ClientMessageKindInvalid    ClientMessageKind = 0
 	ClientMessageKindConnect    ClientMessageKind = '>'
 	ClientMessageKindDisconnect ClientMessageKind = '<'
@@ -163,6 +164,10 @@ func DecodeClientMessage(raw []byte) (ClientMessage, error) {
 }
 
 func (m ClientMessage) Encode(b *bytes.Buffer) []byte {
+	if m.Kind == ClientMessageKindZero {
+		return b.Bytes() // We do not need to encode anything when sending a zero message, anything zero-like is understood to be zero.
+	}
+
 	err := b.WriteByte(byte(m.Kind)) // err is always nil
 	if err != nil {
 		panic(err)

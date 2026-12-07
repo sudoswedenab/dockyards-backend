@@ -29,8 +29,7 @@ func TestClientMessage(t *testing.T) {
 
 		message := console.ClientMessage{}
 		data := message.Encode(&bytes.Buffer{})
-		require.Equal(t, 1, len(data))
-		require.Equal(t, byte(0), data[0])
+		require.Equal(t, 0, len(data))
 	})
 
 	t.Run("test nil message decodes to zero message", func(t *testing.T) {
