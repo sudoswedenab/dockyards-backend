@@ -23,11 +23,24 @@ import (
 	"github.com/sudoswedenab/dockyards-backend/api/featurenames"
 	dockyardsv1 "github.com/sudoswedenab/dockyards-backend/api/v1alpha3"
 	corev1 "k8s.io/api/core/v1"
+	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/client-go/kubernetes/scheme"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 )
+
+// newRESTMapper returns a REST mapper that knows about the scope of the
+// dockyards resources used in these tests.
+func newRESTMapper() meta.RESTMapper {
+	mapper := meta.NewDefaultRESTMapper([]schema.GroupVersion{dockyardsv1.GroupVersion})
+	mapper.Add(dockyardsv1.GroupVersion.WithKind(dockyardsv1.OrganizationKind), meta.RESTScopeRoot)
+	mapper.Add(dockyardsv1.GroupVersion.WithKind(dockyardsv1.ClusterKind), meta.RESTScopeNamespace)
+	mapper.Add(dockyardsv1.GroupVersion.WithKind(dockyardsv1.NodePoolKind), meta.RESTScopeNamespace)
+
+	return mapper
+}
 
 func TestGetOwnerOrganization(t *testing.T) {
 	tt := []struct {
@@ -71,10 +84,6 @@ func TestGetOwnerOrganization(t *testing.T) {
 				},
 			},
 			expected: dockyardsv1.Organization{
-				TypeMeta: metav1.TypeMeta{
-					APIVersion: dockyardsv1.GroupVersion.String(),
-					Kind:       dockyardsv1.OrganizationKind,
-				},
 				ObjectMeta: metav1.ObjectMeta{
 					Name:            "test",
 					UID:             "42e4bdaf-d34b-44c4-bc7e-8a0d342153c9",
@@ -154,10 +163,6 @@ func TestGetOwnerOrganization(t *testing.T) {
 				},
 			},
 			expected: dockyardsv1.Organization{
-				TypeMeta: metav1.TypeMeta{
-					APIVersion: dockyardsv1.GroupVersion.String(),
-					Kind:       dockyardsv1.OrganizationKind,
-				},
 				ObjectMeta: metav1.ObjectMeta{
 					Name:            "test",
 					UID:             "eb92bcdb-ffae-4a8d-8581-94a664c60ea4",
@@ -179,15 +184,15 @@ func TestGetOwnerOrganization(t *testing.T) {
 			scheme := scheme.Scheme
 			dockyardsv1.AddToScheme(scheme)
 			dockyardsv1.AddToScheme(scheme)
-			fakeClient := fake.NewClientBuilder().WithScheme(scheme).WithLists(tc.lists...).Build()
+			fakeClient := fake.NewClientBuilder().WithScheme(scheme).WithRESTMapper(newRESTMapper()).WithLists(tc.lists...).Build()
 
 			actual, err := apiutil.GetOwnerOrganization(ctx, fakeClient, tc.object)
 			if err != nil {
 				t.Fatalf("error getting owner organization: %s", err)
 			}
 
-			if !cmp.Equal(actual, &tc.expected) {
-				t.Errorf("diff: %s", cmp.Diff(&tc.expected, actual))
+			if !cmp.Equal(&actual, &tc.expected) {
+				t.Errorf("diff: %s", cmp.Diff(&tc.expected, &actual))
 			}
 		})
 	}
@@ -231,10 +236,6 @@ func TestGetOwnerCluster(t *testing.T) {
 				},
 			},
 			expected: dockyardsv1.Cluster{
-				TypeMeta: metav1.TypeMeta{
-					APIVersion: dockyardsv1.GroupVersion.String(),
-					Kind:       dockyardsv1.ClusterKind,
-				},
 				ObjectMeta: metav1.ObjectMeta{
 					Name:            "test",
 					Namespace:       "testing",
@@ -252,15 +253,15 @@ func TestGetOwnerCluster(t *testing.T) {
 			scheme := scheme.Scheme
 			dockyardsv1.AddToScheme(scheme)
 			dockyardsv1.AddToScheme(scheme)
-			fakeClient := fake.NewClientBuilder().WithScheme(scheme).WithLists(tc.lists...).Build()
+			fakeClient := fake.NewClientBuilder().WithScheme(scheme).WithRESTMapper(newRESTMapper()).WithLists(tc.lists...).Build()
 
 			actual, err := apiutil.GetOwnerCluster(ctx, fakeClient, tc.object)
 			if err != nil {
 				t.Fatalf("error getting owner organization: %s", err)
 			}
 
-			if !cmp.Equal(actual, &tc.expected) {
-				t.Errorf("diff: %s", cmp.Diff(&tc.expected, actual))
+			if !cmp.Equal(&actual, &tc.expected) {
+				t.Errorf("diff: %s", cmp.Diff(&tc.expected, &actual))
 			}
 		})
 	}
@@ -303,10 +304,6 @@ func TestGetOwnerNodePool(t *testing.T) {
 				},
 			},
 			expected: &dockyardsv1.NodePool{
-				TypeMeta: metav1.TypeMeta{
-					APIVersion: dockyardsv1.GroupVersion.String(),
-					Kind:       dockyardsv1.NodePoolKind,
-				},
 				ObjectMeta: metav1.ObjectMeta{
 					Name:            "test",
 					Namespace:       "testing",
@@ -324,15 +321,15 @@ func TestGetOwnerNodePool(t *testing.T) {
 			scheme := scheme.Scheme
 			dockyardsv1.AddToScheme(scheme)
 			dockyardsv1.AddToScheme(scheme)
-			fakeClient := fake.NewClientBuilder().WithScheme(scheme).WithLists(tc.lists...).Build()
+			fakeClient := fake.NewClientBuilder().WithScheme(scheme).WithRESTMapper(newRESTMapper()).WithLists(tc.lists...).Build()
 
 			actual, err := apiutil.GetOwnerNodePool(ctx, fakeClient, tc.object)
 			if err != nil {
 				t.Fatalf("error getting owner node pool: %s", err)
 			}
 
-			if !cmp.Equal(actual, tc.expected) {
-				t.Errorf("diff: %s", cmp.Diff(tc.expected, actual))
+			if !cmp.Equal(&actual, tc.expected) {
+				t.Errorf("diff: %s", cmp.Diff(tc.expected, &actual))
 			}
 		})
 	}
@@ -391,7 +388,7 @@ func TestIsFeatureEnabled(t *testing.T) {
 
 			scheme := scheme.Scheme
 			dockyardsv1.AddToScheme(scheme)
-			fakeClient := fake.NewClientBuilder().WithScheme(scheme).WithLists(tc.lists...).Build()
+			fakeClient := fake.NewClientBuilder().WithScheme(scheme).WithRESTMapper(newRESTMapper()).WithLists(tc.lists...).Build()
 
 			actual, err := apiutil.IsFeatureEnabled(ctx, fakeClient, tc.featureName, "testing")
 			if err != nil {
@@ -423,7 +420,7 @@ func TestGetNamespaceOrganization(t *testing.T) {
 						ObjectMeta: metav1.ObjectMeta{
 							Name: "test",
 						},
-						Status: dockyardsv1.OrganizationStatus{
+						Spec: dockyardsv1.OrganizationSpec{
 							NamespaceRef: &corev1.LocalObjectReference{
 								Name: "testing",
 							},
@@ -437,7 +434,7 @@ func TestGetNamespaceOrganization(t *testing.T) {
 					Name:            "test",
 					ResourceVersion: "999",
 				},
-				Status: dockyardsv1.OrganizationStatus{
+				Spec: dockyardsv1.OrganizationSpec{
 					NamespaceRef: &corev1.LocalObjectReference{
 						Name: "testing",
 					},
