@@ -381,7 +381,19 @@ func getOwnerSlow[T client.Object](ctx context.Context, c client.Client, o clien
 		return err
 	}
 
-	err = c.Get(ctx, client.ObjectKey{Name: ownerRef.Name}, owner)
+	ownerKey := client.ObjectKey{Name: ownerRef.Name}
+
+	// Namespaced owners live in the same namespace as the owned object.
+	namespaced, err := c.IsObjectNamespaced(owner)
+	if err != nil {
+		return err
+	}
+
+	if namespaced {
+		ownerKey.Namespace = o.GetNamespace()
+	}
+
+	err = c.Get(ctx, ownerKey, owner)
 	if err != nil {
 		return err
 	}
