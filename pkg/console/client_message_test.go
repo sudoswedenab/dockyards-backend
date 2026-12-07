@@ -33,6 +33,30 @@ func TestClientMessage(t *testing.T) {
 		require.Equal(t, byte(0), data[0])
 	})
 
+	t.Run("test nil message decodes to zero message", func(t *testing.T) {
+		t.Parallel()
+
+		m, err := console.DecodeClientMessage(nil)
+		require.NoError(t, err)
+		require.Equal(t, console.ClientMessage{}, m)
+	})
+
+	t.Run("test empty message decodes to zero message", func(t *testing.T) {
+		t.Parallel()
+
+		m, err := console.DecodeClientMessage([]byte{})
+		require.NoError(t, err)
+		require.Equal(t, console.ClientMessage{}, m)
+	})
+
+	t.Run("test zero message decodes to zero message", func(t *testing.T) {
+		t.Parallel()
+
+		m, err := console.DecodeClientMessage([]byte{0})
+		require.NoError(t, err)
+		require.Equal(t, console.ClientMessage{}, m)
+	})
+
 	t.Run("test encode connect message", func(t *testing.T) {
 		t.Parallel()
 

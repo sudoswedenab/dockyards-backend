@@ -127,6 +127,10 @@ func ClientMessageResize(streamID uint16, rows uint16, cols uint16, xpixel uint1
 }
 
 func DecodeClientMessage(raw []byte) (ClientMessage, error) {
+	if len(raw) == 0 {
+		return ClientMessage{}, nil
+	}
+
 	b := bytes.NewBuffer(raw)
 	var m ClientMessage
 	err := binary.Read(b, binary.LittleEndian, &m.Kind)
