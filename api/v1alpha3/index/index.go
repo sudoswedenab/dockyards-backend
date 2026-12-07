@@ -17,7 +17,7 @@ package index
 import (
 	"context"
 
-	"github.com/sudoswedenab/dockyards-backend/api/v1alpha3"
+	dockyardsv1 "github.com/sudoswedenab/dockyards-backend/api/v1alpha3"
 	corev1 "k8s.io/api/core/v1"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -37,7 +37,7 @@ const (
 )
 
 func ByMemberReferences(ctx context.Context, mgr ctrl.Manager) error {
-	err := mgr.GetFieldIndexer().IndexField(ctx, &v1alpha3.Organization{},
+	err := mgr.GetFieldIndexer().IndexField(ctx, &dockyardsv1.Organization{},
 		MemberReferencesField,
 		byMemberReferences,
 	)
@@ -49,7 +49,7 @@ func ByMemberReferences(ctx context.Context, mgr ctrl.Manager) error {
 }
 
 func ByProviderID(obj client.Object) []string {
-	user, ok := obj.(*v1alpha3.User)
+	user, ok := obj.(*dockyardsv1.User)
 	if !ok {
 		return nil
 	}
@@ -58,13 +58,13 @@ func ByProviderID(obj client.Object) []string {
 }
 
 func byMemberReferences(obj client.Object) []string {
-	organization, ok := obj.(*v1alpha3.Organization)
+	organization, ok := obj.(*dockyardsv1.Organization)
 	if !ok {
 		return nil
 	}
 
 	memberNames := make([]string, len(organization.Spec.MemberRefs))
-	for i, memberRef := range organization.Spec.MemberRefs {
+	for i, memberRef := range organization.Spec.MemberRefs {        
 		memberNames[i] = memberRef.Name
 	}
 
@@ -84,12 +84,12 @@ func ByOwnerReferences(obj client.Object) []string {
 
 func ByUID(ctx context.Context, mgr ctrl.Manager) error {
 	objects := []client.Object{
-		&v1alpha3.Cluster{},
-		&v1alpha3.Node{},
-		&v1alpha3.NodePool{},
-		&v1alpha3.Organization{},
-		&v1alpha3.User{},
-		&v1alpha3.Workload{},
+		&dockyardsv1.Cluster{},
+		&dockyardsv1.Node{},
+		&dockyardsv1.NodePool{},
+		&dockyardsv1.Organization{},
+		&dockyardsv1.User{},
+		&dockyardsv1.Workload{},
 	}
 
 	for _, object := range objects {
@@ -107,7 +107,7 @@ func byUID(obj client.Object) []string {
 }
 
 func ByEmail(ctx context.Context, mgr ctrl.Manager) error {
-	err := mgr.GetFieldIndexer().IndexField(ctx, &v1alpha3.User{},
+	err := mgr.GetFieldIndexer().IndexField(ctx, &dockyardsv1.User{},
 		EmailField,
 		byEmail,
 	)
@@ -115,7 +115,7 @@ func ByEmail(ctx context.Context, mgr ctrl.Manager) error {
 		return err
 	}
 
-	err = mgr.GetFieldIndexer().IndexField(ctx, &v1alpha3.Invitation{},
+	err = mgr.GetFieldIndexer().IndexField(ctx, &dockyardsv1.Invitation{},
 		EmailField,
 		byEmail,
 	)
@@ -128,9 +128,9 @@ func ByEmail(ctx context.Context, mgr ctrl.Manager) error {
 
 func byEmail(obj client.Object) []string {
 	switch t := obj.(type) {
-	case *v1alpha3.User:
+	case *dockyardsv1.User:
 		return []string{t.Spec.Email}
-	case *v1alpha3.Invitation:
+	case *dockyardsv1.Invitation:
 		return []string{t.Spec.Email}
 	}
 
@@ -154,7 +154,7 @@ func TypedObjectRef(ref *corev1.TypedObjectReference) string {
 }
 
 func ByCredentialRef(obj client.Object) []string {
-	organization, ok := obj.(*v1alpha3.Organization)
+	organization, ok := obj.(*dockyardsv1.Organization)
 	if !ok {
 		return nil
 	}
@@ -168,9 +168,9 @@ func ByCredentialRef(obj client.Object) []string {
 
 func byCode(obj client.Object) []string {
 	switch t := obj.(type) {
-	case *v1alpha3.OrganizationVoucher:
+	case *dockyardsv1.OrganizationVoucher:
 		return []string{t.Spec.Code}
-	case *v1alpha3.VerificationRequest:
+	case *dockyardsv1.VerificationRequest:
 		return []string{t.Spec.Code}
 	}
 
@@ -178,7 +178,7 @@ func byCode(obj client.Object) []string {
 }
 
 func ByCode(ctx context.Context, mgr ctrl.Manager) error {
-	err := mgr.GetFieldIndexer().IndexField(ctx, &v1alpha3.OrganizationVoucher{},
+	err := mgr.GetFieldIndexer().IndexField(ctx, &dockyardsv1.OrganizationVoucher{},
 		CodeField,
 		byCode,
 	)
@@ -186,7 +186,7 @@ func ByCode(ctx context.Context, mgr ctrl.Manager) error {
 		return err
 	}
 
-	err = mgr.GetFieldIndexer().IndexField(ctx, &v1alpha3.VerificationRequest{},
+	err = mgr.GetFieldIndexer().IndexField(ctx, &dockyardsv1.VerificationRequest{},
 		CodeField,
 		byCode,
 	)
@@ -198,7 +198,7 @@ func ByCode(ctx context.Context, mgr ctrl.Manager) error {
 }
 
 func ByWorkloadTemplateReference(obj client.Object) []string {
-	workload, ok := obj.(*v1alpha3.Workload)
+	workload, ok := obj.(*dockyardsv1.Workload)
 	if !ok {
 		return nil
 	}
@@ -211,7 +211,7 @@ func ByWorkloadTemplateReference(obj client.Object) []string {
 }
 
 func BySelector(ctx context.Context, mgr ctrl.Manager) error {
-	err := mgr.GetFieldIndexer().IndexField(ctx, &v1alpha3.WorkloadInventory{},
+	err := mgr.GetFieldIndexer().IndexField(ctx, &dockyardsv1.WorkloadInventory{},
 		SelectorField,
 		bySelector,
 	)
@@ -232,7 +232,7 @@ func MatchLabelsSummary(labels map[string]string) string {
 }
 
 func bySelector(obj client.Object) []string {
-	workloadInventory, ok := obj.(*v1alpha3.WorkloadInventory)
+	workloadInventory, ok := obj.(*dockyardsv1.WorkloadInventory)
 	if !ok {
 		return nil
 	}
