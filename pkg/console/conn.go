@@ -17,7 +17,7 @@ package console
 import (
 	"bytes"
 	"errors"
-	"fmt"
+	"io"
 
 	"github.com/gorilla/websocket"
 )
@@ -54,24 +54,24 @@ func (c *Conn) WriteMessage(message ClientMessage) error {
 // ReadMessage reads messages from the websocket and parses them into something
 // the console can use. It returns error if the websocket returns something
 // we do not expect, or if parsing fails.
+//
+// This function returns io.EOF in case the socket has been closed.
 func (c *Conn) ReadMessage() (ServerMessage, error) {
 	_, raw, err := c.conn.ReadMessage()
+
+	err = normalizeWebsocketError(err)
 	if err != nil {
-		if websocket.IsUnexpectedCloseError(err, websocket.CloseAbnormalClosure) {
-			return ServerMessage{}, err
-		}
-
-		return ServerMessage{}, nil
+		return ServerMessage{}, err
 	}
 
-	if raw == nil {
-		return ServerMessage{}, errors.New("connection closed")
+	return DecodeServerMessage(raw)
+}
+
+func normalizeWebsocketError(err error) error {
+	var ce *websocket.CloseError
+	if errors.As(err, &ce) {
+		return errors.Join(err, io.EOF)
 	}
 
-	message, err := DecodeServerMessage(raw)
-	if err != nil {
-		return ServerMessage{}, fmt.Errorf("could not parse message: %s", err)
-	}
-
-	return message, nil
+	return err
 }
