@@ -33,13 +33,12 @@ type AccessTokenFunc func() ([]byte, error)
 type Dialer struct{}
 
 func (*Dialer) DialContext(ctx context.Context, baseURL string, accessToken AccessTokenFunc) (*Conn, error) {
-	strippedURL, isHTTPS := strings.CutPrefix(baseURL, "https://")
-	strippedURL, _ = strings.CutPrefix(strippedURL, "http://")
-	protocol := "ws"
-	if isHTTPS {
-		protocol = "wss"
+	switch {
+	case strings.HasPrefix(baseURL, "https://"):
+		baseURL = "wss://" + baseURL[len("https://"):]
+	case strings.HasPrefix(baseURL, "http://"):
+		baseURL = "ws://" + baseURL[len("http://"):]
 	}
-	baseURL = fmt.Sprintf("%s://%s", protocol, strippedURL)
 
 	var err error
 	dialer := &websocket.Dialer{
