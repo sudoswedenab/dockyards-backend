@@ -28,7 +28,6 @@ const (
 	ServerMessageKindConnect    ServerMessageKind = '>'
 	ServerMessageKindDisconnect ServerMessageKind = '<'
 	ServerMessageKindInput      ServerMessageKind = '.'
-	ServerMessageKindResize     ServerMessageKind = '='
 )
 
 // Sent to client when connection as a response to ClientConnect when it
