@@ -16,8 +16,8 @@ package console
 
 import (
 	"bytes"
-	"encoding/binary"
 	"fmt"
+	"io"
 )
 
 type ServerMessageKind uint8
@@ -28,12 +28,13 @@ const (
 	ServerMessageKindConnect    ServerMessageKind = '>'
 	ServerMessageKindDisconnect ServerMessageKind = '<'
 	ServerMessageKindInput      ServerMessageKind = '.'
+	ServerMessageKindResize     ServerMessageKind = '='
 )
 
 // Sent to client when connection as a response to ClientConnect when it
 // is was successful.
 type ServerConnect struct {
-	StreamID uint16
+	StreamID     uint16
 }
 
 // Sent to to client when connection to a resource has been disconnected.
@@ -57,29 +58,47 @@ type ServerMessage struct {
 	Kind ServerMessageKind
 }
 
-func ServerMessageConnect(streamID uint16) ServerMessage {
-	var message ServerMessage
-	message.Kind = ServerMessageKindConnect
-	message.Connect.StreamID = streamID
+var _ io.WriterTo = ServerMessage{}
+var _ io.ReaderFrom = &ServerMessage{}
 
-	return message
+func (m *ServerMessage) StreamID() uint16 {
+	switch m.Kind {
+	case ServerMessageKindInvalid:
+		return 0
+	case ServerMessageKindConnect:
+		return m.Connect.StreamID
+	case ServerMessageKindDisconnect:
+		return m.Disconnect.StreamID
+	case ServerMessageKindInput:
+		return m.Input.StreamID
+	default:
+		panic("non-exhaustive switch")
+	}
+}
+
+func ServerMessageConnect(streamID uint16) ServerMessage {
+	var m ServerMessage
+	m.Kind = ServerMessageKindConnect
+	m.Connect.StreamID = streamID
+
+	return m
 }
 
 func ServerMessageDisconnect(streamID uint16) ServerMessage {
-	var message ServerMessage
-	message.Kind = ServerMessageKindDisconnect
-	message.Disconnect.StreamID = streamID
+	var m ServerMessage
+	m.Kind = ServerMessageKindDisconnect
+	m.Disconnect.StreamID = streamID
 
-	return message
+	return m
 }
 
 func ServerMessageInput(streamID uint16, data []byte) ServerMessage {
-	var message ServerMessage
-	message.Kind = ServerMessageKindInput
-	message.Input.StreamID = streamID
-	message.Input.Data = data
+	var m ServerMessage
+	m.Kind = ServerMessageKindInput
+	m.Input.StreamID = streamID
+	m.Input.Data = data
 
-	return message
+	return m
 }
 
 // Deprecated: Use [DecodeServerMessage] instead.
@@ -93,93 +112,82 @@ func DecodeServerMessage(raw []byte) (ServerMessage, error) {
 	}
 
 	b := bytes.NewBuffer(raw)
-	var m ServerMessage
-	err := binary.Read(b, binary.LittleEndian, &m.Kind)
-	if err != nil {
-		return ServerMessage{}, fmt.Errorf("could not parse message kind: %w", err)
+
+	var result ServerMessage
+	_, err := result.ReadFrom(b)
+
+	return result, err
+}
+
+func (m ServerMessage) WriteTo(w io.Writer) (int64, error) {
+	if m.Kind == ServerMessageKindZero {
+		return 0, nil
+	}
+
+	e := encoder{writer: w}
+
+	if !e.writeByte(byte(m.Kind)) {
+		return e.count, e.err
 	}
 
 	switch m.Kind {
 	case ServerMessageKindInvalid:
-		return m, nil
+		break
 	case ServerMessageKindConnect:
-		err = m.Connect.decode(b)
-
-		return m, err
+		e.writeU16le(m.Connect.StreamID)
 	case ServerMessageKindDisconnect:
-		err = m.Disconnect.decode(b)
-
-		return m, err
+		e.writeU16le(m.Disconnect.StreamID)
 	case ServerMessageKindInput:
-		err = m.Input.decode(b)
-
-		return m, err
+		e.writeU16le(m.Input.StreamID)
+		e.writeBytes(m.Input.Data)
 	default:
-		return ServerMessage{}, fmt.Errorf("unknown message kind: %v", m.Kind)
+		panic("non-exhaustive switch")
 	}
+
+	return e.Finalize()
+}
+
+func (m *ServerMessage) ReadFrom(r io.Reader) (int64, error) {
+	d := decoder{reader: r}
+
+	*m = ServerMessage{}
+
+	var rawKind byte
+	if !d.readByte(&rawKind) {
+		return 0, nil
+	}
+	m.Kind = ServerMessageKind(rawKind)
+
+	switch m.Kind {
+	case ServerMessageKindZero:
+		break
+	case ServerMessageKindConnect:
+		if !d.readU16le(&m.Connect.StreamID) {
+			return d.count, fmt.Errorf("could not decode stream id: %w", d.err)
+		}
+	case ServerMessageKindDisconnect:
+		if !d.readU16le(&m.Disconnect.StreamID) {
+			return d.count, fmt.Errorf("could not decode stream id: %w", d.err)
+		}
+	case ServerMessageKindInput:
+		if !d.readU16le(&m.Input.StreamID) {
+			return d.count, fmt.Errorf("could not decode stream id: %w", d.err)
+		}
+		if !d.readBytes(&m.Input.Data) {
+			return d.count, fmt.Errorf("could not decode input data: %w", d.err)
+		}
+	default:
+		return d.count, fmt.Errorf("unknown message kind '%c' (%d)", m.Kind, m.Kind)
+	}
+
+	return d.Finalize()
 }
 
 func (m ServerMessage) Encode(b *bytes.Buffer) []byte {
-	if m.Kind == ServerMessageKindZero {
-		return b.Bytes() // We do not need to encode anything when sending a zero message, anything zero-like is understood to be zero.
-	}
-
-	_ = b.WriteByte(byte(m.Kind)) // err is always nil
-
-	switch m.Kind {
-	case ServerMessageKindInvalid:
-	case ServerMessageKindConnect:
-		m.Connect.encode(b)
-	case ServerMessageKindDisconnect:
-		m.Disconnect.encode(b)
-	case ServerMessageKindInput:
-		m.Input.encode(b)
-	default:
-		panic("unhandled branch in switch")
+	_, err := m.WriteTo(b)
+	if err != nil {
+		panic(err) // bytes.Buffer Write is documented to never fail.
 	}
 
 	return b.Bytes()
-}
-
-func (m *ServerConnect) decode(b *bytes.Buffer) error {
-	return binary.Read(b, binary.LittleEndian, &m.StreamID)
-}
-
-func (m *ServerConnect) encode(b *bytes.Buffer) {
-	err := binary.Write(b, binary.LittleEndian, m.StreamID) // Since bytes.Buffer Write never fails, this should also not fail
-	if err != nil {
-		panic(err)
-	}
-}
-
-func (m *ServerDisconnect) decode(b *bytes.Buffer) error {
-	return binary.Read(b, binary.LittleEndian, &m.StreamID)
-}
-
-func (m *ServerDisconnect) encode(b *bytes.Buffer) {
-	err := binary.Write(b, binary.LittleEndian, m.StreamID) // Since bytes.Buffer Write never fails, this should also not fail
-	if err != nil {
-		panic(err)
-	}
-}
-
-func (m *ServerInput) decode(b *bytes.Buffer) error {
-	err := binary.Read(b, binary.LittleEndian, &m.StreamID)
-	if err != nil {
-		return err
-	}
-	m.Data = b.Bytes()
-
-	return nil
-}
-
-func (m *ServerInput) encode(b *bytes.Buffer) {
-	err := binary.Write(b, binary.LittleEndian, m.StreamID) // Since bytes.Buffer Write never fails, this should also not fail
-	if err != nil {
-		panic(err)
-	}
-	_, err = b.Write(m.Data) // err is always nil
-	if err != nil {
-		panic(err)
-	}
 }

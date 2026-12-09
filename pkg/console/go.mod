@@ -3,6 +3,7 @@ module github.com/sudoswedenab/dockyards-backend/pkg/console
 go 1.26.0
 
 require (
+	github.com/coder/websocket v1.8.16
 	github.com/gorilla/websocket v1.5.4-0.20250319132907-e064f32e3674
 	github.com/stretchr/testify v1.12.1
 	github.com/sudoswedenab/dockyards-backend/api v0.0.0-20261125132115-1973810e6d48

@@ -15,63 +15,87 @@
 package console
 
 import (
-	"bytes"
-	"errors"
-	"io"
+	"context"
 
-	"github.com/gorilla/websocket"
+	"github.com/coder/websocket"
 )
 
-// Conn wraps websocket.Conn, so we can implement our own methods on top of it
 type Conn struct {
 	conn *websocket.Conn
 }
 
-// Conn returns the low-level websocket connection.
 func (c *Conn) Conn() *websocket.Conn {
 	return c.conn
 }
 
 func (c *Conn) Close() {
-	if c.conn == nil {
-		return
+	if c.conn != nil {
+		err := c.conn.Close(websocket.StatusNormalClosure, "")
+		if err != nil {
+			_ = c.conn.CloseNow()
+		}
+		c.conn = nil
 	}
-	c.conn.Close()
-	c.conn = nil
 }
 
-// WriteMessage encodes ClientMessage and sends it through the websocket connection.
-// The current supported message type is BinaryMessage.
-func (c *Conn) WriteMessage(message ClientMessage) error {
-	err := c.conn.WriteMessage(websocket.BinaryMessage, message.Encode(&bytes.Buffer{}))
+func (c *Conn) Write(ctx context.Context, message ClientMessage) error {
+	writer, err := c.conn.Writer(ctx, websocket.MessageBinary)
 	if err != nil {
-		return errors.Join(errors.New("could not write message"), err)
+		return err
 	}
 
-	return nil
-}
-
-// ReadMessage reads messages from the websocket and parses them into something
-// the console can use. It returns error if the websocket returns something
-// we do not expect, or if parsing fails.
-//
-// This function returns io.EOF in case the socket has been closed.
-func (c *Conn) ReadMessage() (ServerMessage, error) {
-	_, raw, err := c.conn.ReadMessage()
-
-	err = normalizeWebsocketError(err)
+	_, err = message.WriteTo(writer)
 	if err != nil {
-		return ServerMessage{}, err
+		return err
 	}
 
-	return DecodeServerMessage(raw)
+	return writer.Close()
 }
 
-func normalizeWebsocketError(err error) error {
-	var ce *websocket.CloseError
-	if errors.As(err, &ce) {
-		return errors.Join(err, io.EOF)
+func (c *Conn) Read(ctx context.Context) (ServerMessage, error) {
+	var result ServerMessage
+
+	_, reader, err := c.conn.Reader(ctx)
+	if err != nil {
+		return result, err
 	}
 
-	return err
+	_, err = result.ReadFrom(reader)
+	if err != nil {
+		return result, err
+	}
+
+	return result, err
+}
+
+func (c *Conn) Input(ctx context.Context, data ClientInput) error {
+	var message ClientMessage
+	message.Kind = ClientMessageKindInput
+	message.Input = data
+
+	return c.Write(ctx, message)
+}
+
+func (c *Conn) Connect(ctx context.Context, data ClientConnect) error {
+	var message ClientMessage
+	message.Kind = ClientMessageKindInput
+	message.Connect = data
+
+	return c.Write(ctx, message)
+}
+
+func (c *Conn) Disconnect(ctx context.Context, data ClientDisconnect) error {
+	var message ClientMessage
+	message.Kind = ClientMessageKindInput
+	message.Disconnect = data
+
+	return c.Write(ctx, message)
+}
+
+func (c *Conn) Resize(ctx context.Context, data ClientResize) error {
+	var message ClientMessage
+	message.Kind = ClientMessageKindResize
+	message.Resize = data
+
+	return c.Write(ctx, message)
 }

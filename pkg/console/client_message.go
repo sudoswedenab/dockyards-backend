@@ -16,8 +16,8 @@ package console
 
 import (
 	"bytes"
-	"encoding/binary"
 	"fmt"
+	"io"
 )
 
 type ClientMessageKind uint8
@@ -71,6 +71,9 @@ type ClientMessage struct {
 
 	Kind ClientMessageKind
 }
+
+var _ io.WriterTo = ClientMessage{}
+var _ io.ReaderFrom = &ClientMessage{}
 
 func (m *ClientMessage) StreamID() uint16 {
 	switch m.Kind {
@@ -133,124 +136,104 @@ func DecodeClientMessage(raw []byte) (ClientMessage, error) {
 	}
 
 	b := bytes.NewBuffer(raw)
-	var m ClientMessage
-	err := binary.Read(b, binary.LittleEndian, &m.Kind)
-	if err != nil {
-		return ClientMessage{}, fmt.Errorf("could not parse message kind: %w", err)
-	}
 
-	switch m.Kind {
-	case ClientMessageKindInvalid:
-		return m, nil
-	case ClientMessageKindConnect:
-		err = m.Connect.decode(b)
+	var result ClientMessage
+	_, err := result.ReadFrom(b)
 
-		return m, err
-	case ClientMessageKindDisconnect:
-		err = m.Disconnect.decode(b)
-
-		return m, err
-	case ClientMessageKindInput:
-		err = m.Input.decode(b)
-
-		return m, err
-	case ClientMessageKindResize:
-		err = m.Resize.decode(b)
-
-		return m, err
-	default:
-		return ClientMessage{}, fmt.Errorf("unknown message kind: %v", m.Kind)
-	}
+	return result, err
 }
 
-func (m ClientMessage) Encode(b *bytes.Buffer) []byte {
+func (m ClientMessage) WriteTo(w io.Writer) (int64, error) {
 	if m.Kind == ClientMessageKindZero {
-		return b.Bytes() // We do not need to encode anything when sending a zero message, anything zero-like is understood to be zero.
+		return 0, nil
 	}
 
-	err := b.WriteByte(byte(m.Kind)) // err is always nil
-	if err != nil {
-		panic(err)
+	e := encoder{writer: w}
+
+	if !e.writeByte(byte(m.Kind)) {
+		return e.count, e.err
 	}
 
 	switch m.Kind {
 	case ClientMessageKindInvalid:
 		break
 	case ClientMessageKindConnect:
-		m.Connect.encode(b)
+		e.writeU16le(m.Connect.StreamID)
+		e.writeString(m.Connect.ResourceName)
 	case ClientMessageKindDisconnect:
-		m.Disconnect.encode(b)
+		e.writeU16le(m.Disconnect.StreamID)
 	case ClientMessageKindInput:
-		m.Input.encode(b)
+		e.writeU16le(m.Input.StreamID)
+		e.writeBytes(m.Input.Data)
 	case ClientMessageKindResize:
-		m.Resize.encode(b)
+		e.writeU16le(m.Resize.StreamID)
+		e.writeU16le(m.Resize.Rows)
+		e.writeU16le(m.Resize.Cols)
+		e.writeU16le(m.Resize.XPixel)
+		e.writeU16le(m.Resize.YPixel)
 	default:
 		panic("non-exhaustive switch")
 	}
 
+	return e.Finalize()
+}
+
+func (m *ClientMessage) ReadFrom(r io.Reader) (int64, error) {
+	d := decoder{reader: r}
+
+	var rawKind byte
+	d.readByte(&rawKind)
+	m.Kind = ClientMessageKind(rawKind)
+
+	switch m.Kind {
+	case ClientMessageKindZero:
+		break
+	case ClientMessageKindConnect:
+		if !d.readU16le(&m.Connect.StreamID) {
+			return d.count, fmt.Errorf("could not decode stream id at offset %d: %w", d.count, d.err)
+		}
+		if !d.readString(&m.Connect.ResourceName) {
+			return d.count, fmt.Errorf("could not decode resource name at offset %d: %w", d.count, d.err)
+		}
+	case ClientMessageKindDisconnect:
+		if !d.readU16le(&m.Disconnect.StreamID) {
+			return d.count, fmt.Errorf("could not decode stream id at offset %d: %w", d.count, d.err)
+		}
+	case ClientMessageKindInput:
+		if !d.readU16le(&m.Input.StreamID) {
+			return d.count, fmt.Errorf("could not decode stream id at offset %d: %w", d.count, d.err)
+		}
+		if !d.readBytes(&m.Input.Data) {
+			return d.count, fmt.Errorf("could not decode input data at offset %d: %w", d.count, d.err)
+		}
+	case ClientMessageKindResize:
+		if !d.readU16le(&m.Resize.StreamID) {
+			return d.count, fmt.Errorf("could not decode stream id at offset %d: %w", d.count, d.err)
+		}
+		if !d.readU16le(&m.Resize.Rows) {
+			return d.count, fmt.Errorf("could not decode rows at offset %d: %w", d.count, d.err)
+		}
+		if !d.readU16le(&m.Resize.Cols) {
+			return d.count, fmt.Errorf("could not decode cols at offset %d: %w", d.count, d.err)
+		}
+		if !d.readU16le(&m.Resize.XPixel) {
+			return d.count, fmt.Errorf("could not decode xpixel at offset %d: %w", d.count, d.err)
+		}
+		if !d.readU16le(&m.Resize.YPixel) {
+			return d.count, fmt.Errorf("could not decode ypixel at offset %d: %w", d.count, d.err)
+		}
+	default:
+		return d.count, fmt.Errorf("unknown message kind '%c' (%d)", m.Kind, m.Kind)
+	}
+
+	return d.Finalize()
+}
+
+func (m ClientMessage) Encode(b *bytes.Buffer) []byte {
+	_, err := m.WriteTo(b)
+	if err != nil {
+		panic(err) // bytes.Buffer Write is documented to never fail.
+	}
+
 	return b.Bytes()
-}
-
-func (m *ClientConnect) decode(b *bytes.Buffer) error {
-	err := binary.Read(b, binary.LittleEndian, &m.StreamID)
-	if err != nil {
-		return err
-	}
-	m.ResourceName = b.String()
-
-	return nil
-}
-
-func (m *ClientConnect) encode(b *bytes.Buffer) {
-	err := binary.Write(b, binary.LittleEndian, m.StreamID) // Since bytes.Buffer Write never fails, this call should never fail either
-	if err != nil {
-		panic(err)
-	}
-	_, err = b.WriteString(m.ResourceName) // err is always nil
-	if err != nil {
-		panic(err)
-	}
-}
-
-func (m *ClientDisconnect) decode(b *bytes.Buffer) error {
-	return binary.Read(b, binary.LittleEndian, m)
-}
-
-func (m *ClientDisconnect) encode(b *bytes.Buffer) {
-	err := binary.Write(b, binary.LittleEndian, m.StreamID) // Since bytes.Buffer Write never fails, this call should never fail either
-	if err != nil {
-		panic(err)
-	}
-}
-
-func (m *ClientInput) decode(b *bytes.Buffer) error {
-	err := binary.Read(b, binary.LittleEndian, &m.StreamID)
-	if err != nil {
-		return err
-	}
-	m.Data = b.Bytes()
-
-	return nil
-}
-
-func (m *ClientInput) encode(b *bytes.Buffer) {
-	err := binary.Write(b, binary.LittleEndian, m.StreamID) // Since bytes.Buffer Write never fails, this call should never fail either
-	if err != nil {
-		panic(err)
-	}
-	_, err = b.Write(m.Data) // err is always nil
-	if err != nil {
-		panic(err)
-	}
-}
-
-func (m *ClientResize) decode(b *bytes.Buffer) error {
-	return binary.Read(b, binary.LittleEndian, m)
-}
-
-func (m *ClientResize) encode(b *bytes.Buffer) {
-	err := binary.Write(b, binary.LittleEndian, *m) // Since bytes.Buffer Write never fails, this call should never fail either
-	if err != nil {
-		panic(err)
-	}
 }
